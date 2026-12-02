@@ -81,8 +81,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  tests:
+  test:
 
+    name: test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     needs: [require-develop-source, scan-secrets]
@@ -136,3 +137,26 @@ jobs:
 
       - name: Run unit tests
         run: bun run unit-tests
+
+  # Branch protection requires a check named "tests". A matrix reports
+  # "test (os)" instead, so this job publishes that exact name.
+  tests:
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    needs: test
+    if: always()
+
+    steps:
+
+      - name: Ensure steps to avoid vulnerabilities
+        uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # curl -s https://api.github.com/repos/step-security/harden-runner/commits/v2.22.1 | jq -r .sha
+        with:
+          egress-policy: audit
+
+      - name: Require every OS job
+        run: |
+          if [ "${{ needs.test.result }}" != "success" ]; then
+            echo "::error::OS jobs finished with '${{ needs.test.result }}'."
+            exit 1
+          fi
