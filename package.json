@@ -68,17 +68,17 @@
     "express": "5.3.0",
     "helmet": "8.3.0",
     "jsonwebtoken": "9.0.3",
-    "node-confmanager": "1.15.1",
-    "node-containerpattern": "1.12.1",
-    "node-pluginsmanager": "3.8.3",
-    "node-pluginsmanager-plugin": "7.4.5",
+    "node-confmanager": "1.15.2",
+    "node-containerpattern": "1.12.2",
+    "node-pluginsmanager": "3.8.4",
+    "node-pluginsmanager-plugin": "7.4.6",
     "pg": "8.23.1",
     "sequelize": "6.37.8",
     "systray2": "2.1.4",
     "winston": "3.19.0",
     "winston-daily-rotate-file": "5.0.0",
     "winston-transport": "4.9.0",
-    "ws": "8.23.0"
+    "ws": "8.23.1"
   },
   "devDependencies": {
     "@types/bun": "1.4.5",
@@ -86,16 +86,16 @@
     "@types/cors": "2.8.19",
     "@types/express": "5.0.6",
     "@types/jsonwebtoken": "9.0.10",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "@types/pg": "8.23.1",
     "@types/socket.io": "3.0.2",
     "@types/ws": "8.18.2",
-    "check-node-engine": "1.2.1",
-    "check-version-modules": "2.5.2",
+    "check-node-engine": "1.2.2",
+    "check-version-modules": "2.5.3",
     "eslint-plugin-personnallinter": "git+ssh://git@github.com/Psychopoulet/eslint-plugin-personnallinter",
     "husky": "9.1.7",
     "typescript": "6.0.3",
-    "used-deps-analyzer": "0.4.1"
+    "used-deps-analyzer": "0.4.2"
   },
   "overrides": {
     "glob": "14.0.3",

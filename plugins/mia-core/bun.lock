@@ -5,22 +5,22 @@
     "": {
       "name": "mia-core",
       "dependencies": {
-        "node-pluginsmanager-plugin": "7.4.5",
+        "node-pluginsmanager-plugin": "7.4.6",
       },
       "devDependencies": {
         "@types/express": "5.0.6",
-        "@types/node": "26.6.6",
-        "@types/react": "19.3.0",
+        "@types/node": "26.6.11",
+        "@types/react": "19.3.3",
         "@types/react-dom": "19.3.0",
         "@types/socket.io": "3.0.2",
         "@types/ws": "8.18.2",
-        "check-node-engine": "1.2.1",
-        "check-version-modules": "2.5.2",
+        "check-node-engine": "1.2.2",
+        "check-version-modules": "2.5.3",
         "eslint-plugin-personnallinter": "git+ssh://git@github.com/Psychopoulet/eslint-plugin-personnallinter",
         "husky": "9.1.7",
-        "node-confmanager": "1.15.1",
-        "node-containerpattern": "1.12.1",
-        "node-pluginsmanager": "3.8.3",
+        "node-confmanager": "1.15.2",
+        "node-containerpattern": "1.12.2",
+        "node-pluginsmanager": "3.8.4",
         "openapi-typescript": "7.13.0",
         "react": "19.3.1",
         "react-bootstrap-fontawesome": "git+ssh://git@github.com/Psychopoulet/react-bootstrap-fontawesome",
@@ -28,7 +28,7 @@
         "rimraf": "6.1.4",
         "sequelize": "6.37.8",
         "typescript": "6.0.3",
-        "used-deps-analyzer": "0.4.1",
+        "used-deps-analyzer": "0.4.2",
       },
     },
   },
@@ -148,13 +148,13 @@
 
     "@types/ms": ["@types/ms@2.1.0", "", {}, "sha512-GsCCIZDE/p3i96vtEqx+7dBUGXrc7zeSK3wwPHIaRThS+9OhWIXRqzs4d6k1SVU8g91DrNRWxWUGhp5KXQb2VA=="],
 
-    "@types/node": ["@types/node@26.6.6", "", { "dependencies": { "undici-types": "~8.9.0" } }, "sha512-MzQj+8Kx3XI40OmUAE6Qoh58ZMNstNNMwn2nfd3qWsfe7nDNSqJNzes4njhz6AHwrSHOffSLwXU6yb474Q4aog=="],
+    "@types/node": ["@types/node@26.6.11", "", { "dependencies": { "undici-types": "~8.9.0" } }, "sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ=="],
 
     "@types/qs": ["@types/qs@6.15.1", "", {}, "sha512-GZHUBZR9hckSUhrxmp1nG6NwdpM9fCunJwyThLW1X3AyHgd9IlHb6VANpQQqDr2o/qQp6McZ3y/IA2rVzKzSbw=="],
 
     "@types/range-parser": ["@types/range-parser@1.2.7", "", {}, "sha512-hKormJbkJqzQGhziax5PItDUTMAM9uE2XXQmM37dyd4hVM+5aVl7oVxMVUiVQn2oCQFN/LKCZdvSM0pFRqbSmQ=="],
 
-    "@types/react": ["@types/react@19.3.0", "", { "dependencies": { "csstype": "^3.2.2" } }, "sha512-N0rFCuH9YoxG9/m61l9MfpJKfmLOVU0em7ipIz6TRgSSkvReLB9vL85GB+yr8Bs5leqpvg96JSwF4ZS1s4viQg=="],
+    "@types/react": ["@types/react@19.3.3", "", { "dependencies": { "csstype": "^3.2.2" } }, "sha512-K8uWpJc4teiuOPdiP1umjeA9rGMgVPiXuoL66fcS1QlwBT1WMqY8PORmub9FadopIs+RCW6siYEs7Lpq+vDlog=="],
 
     "@types/react-dom": ["@types/react-dom@19.3.0", "", { "peerDependencies": { "@types/react": "^19.3.0" } }, "sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q=="],
 
@@ -250,9 +250,9 @@
 
     "change-case": ["change-case@5.4.4", "", {}, "sha512-HRQyTk2/YPEkt9TnUPbOpr64Uw3KOicFWPVBb+xiHvd6eBx/qPr9xqfBFDT8P2vWsvvz4jbEkfDe71W3VyNu2w=="],
 
-    "check-node-engine": ["check-node-engine@1.2.1", "", { "dependencies": { "semver": "7.8.5" }, "optionalDependencies": { "colors": "1.4.0" }, "bin": "bin/cmd.js" }, "sha512-H29DU/gX7mCW87EWAoIHCl1qISLn8y6kxs5jBTgXCE1o8OPPoXM0D3a73mD6a788y348BtCIbNB77LrRRF3O6Q=="],
+    "check-node-engine": ["check-node-engine@1.2.2", "", { "dependencies": { "semver": "7.8.6" }, "optionalDependencies": { "colors": "1.4.0" }, "bin": { "check-node-engine": "bin/cmd.js" } }, "sha512-arrQ1Bbzugh7TmRZM0PIVa5inpBX/jtmuwgWxIFPzzZAbDysZkg2gday4rJD2aJGgOdKKo+TMy0MX3lrmavjFQ=="],
 
-    "check-version-modules": ["check-version-modules@2.5.2", "", { "dependencies": { "semver": "7.8.5" }, "optionalDependencies": { "colors": "1.4.0" }, "bin": "bin/cmd.js" }, "sha512-YchSJxHZuHZ3iIGADaVA1eFFsj3id76q4Pq2PQWALZZrVcpX/zs3oc9MJvJ0YLCUsgPV5Yi5h27lIbpjTxgYNA=="],
+    "check-version-modules": ["check-version-modules@2.5.3", "", { "dependencies": { "semver": "7.8.6" }, "optionalDependencies": { "colors": "1.4.0" }, "bin": { "check-version-modules": "bin/cmd.js" } }, "sha512-q/zis5vbtA0erndTtunecEAcx/FTHi/prJYxVfikTz6MhMl0PSKVOt7iMRPEPDZFFkKkcZOpR0EeQ5r3i3tfsA=="],
 
     "color-convert": ["color-convert@2.0.1", "", { "dependencies": { "color-name": "~1.1.4" } }, "sha512-RRECPsj7iu/xb5oKYcsFHSppFNnsj/52OVTRKb4zP5onXwVF3zVmmToNcOfGC+CRDpfK/U584fMg38ZHCaElKQ=="],
 
@@ -546,15 +546,15 @@
 
     "negotiator": ["negotiator@0.6.3", "", {}, "sha512-+EUsqGPLsM+j/zdChZjsnX51g4XrHFOIXwfnCVPGlQk/k5giakcKsuxCObBRu6DSm9opw/O6slWbJdghQM4bBg=="],
 
-    "node-confmanager": ["node-confmanager@1.15.1", "", { "dependencies": { "node-containerpattern": "1.12.1" } }, "sha512-KPTYKKl0sA6TNEFNJ3JfMjfARtBq6qBWNz9C8KkvCDXV4hEMpJ5+ikj7uz3W3181xKabR7chkRIre9JV0KEQpQ=="],
+    "node-confmanager": ["node-confmanager@1.15.2", "", { "dependencies": { "node-containerpattern": "1.12.2" } }, "sha512-6KTPEWWGmTfShXV1ur6IVAA5cfTjAtD7KDpOvu4lZ43cyxKNztyiHy8yrOoy0JeVJO2pE8SvLCfLpYTVZcvP/w=="],
 
-    "node-containerpattern": ["node-containerpattern@1.12.1", "", {}, "sha512-J7mnXvhHhPQ7iay+QLcamRjmFqDeEnaV2OW7Buy4olty3nMmVbfHojBdDdBJf1UBwU+zYUYWZ+enrHt/hACUFA=="],
+    "node-containerpattern": ["node-containerpattern@1.12.2", "", {}, "sha512-p7X6nxCHR1rNuzvIYcuRtNLewwwEF3kFBI+EhlyfPFXIVYSEC4E7kyuusNeIj7Sa7zHD/ppyDdRXF9bqxIZOeg=="],
 
     "node-exports-info": ["node-exports-info@1.6.2", "", { "dependencies": { "array.prototype.flatmap": "^1.3.3", "es-errors": "^1.3.0", "object.entries": "^1.1.9", "semver": "^6.3.1" } }, "sha512-kXs9Go0cah0qHVV2v389IXQLdLCeE1xfFtjOAF+iobu0OIoG1pje8At2vMHyaPMiPMnG/LWP50twML21eMcAag=="],
 
-    "node-pluginsmanager": ["node-pluginsmanager@3.8.3", "", { "dependencies": { "check-node-engine": "1.2.1", "check-version-modules": "2.5.2", "semver": "7.8.6" } }, "sha512-LMrQ+2/Xis/HCLiOYD5sxSFPSeHDY2Om+Pny8iVsCTM2Kk/rYjkS9nz6LpLPBEZK1Vkb9sKuABTMS6DlZBYaEA=="],
+    "node-pluginsmanager": ["node-pluginsmanager@3.8.4", "", { "dependencies": { "check-node-engine": "1.2.2", "check-version-modules": "2.5.3", "semver": "7.8.6" } }, "sha512-C/6TiEhGhyT8pGIE0lbDBnWAquidNCqIgWpcejfp1EkqLtq2oUen43B7hAoA5iwLq9LnGVQzvyPQtYxpqiO2OQ=="],
 
-    "node-pluginsmanager-plugin": ["node-pluginsmanager-plugin@7.4.5", "", { "dependencies": { "@apidevtools/swagger-parser": "13.1.0", "express-openapi-validate": "0.6.1", "uniqid": "5.4.0" } }, "sha512-kHnfEh4/jinebd1/cO+F6MEPN81a5o/CwLeKavftSYhWjD/iCEb0UM6ss9Cl1g6lMPoG2PEbFDk64kKvwgBzWQ=="],
+    "node-pluginsmanager-plugin": ["node-pluginsmanager-plugin@7.4.6", "", { "dependencies": { "@apidevtools/swagger-parser": "13.1.0", "express-openapi-validate": "0.6.1", "uniqid": "5.4.0" } }, "sha512-93eeyq7xWPFKYRCN3KgLttpH/ap6LFW1iS28gsp5+n9zqlBtPk8aqiqCTvU4C9gl3m6CUzC9F6FaYRJKclvOQg=="],
 
     "node-releases": ["node-releases@2.0.60", "", {}, "sha512-OmO8+GM1JUZqXET720VrJCwkjUCXmCMQm0Z3UDDRbfNLHS4NEAvY60j5jiFv0tkKw2PNNlqOLhahVmwJIOLDIQ=="],
 
@@ -648,7 +648,7 @@
 
     "scheduler": ["scheduler@0.28.0", "", {}, "sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw=="],
 
-    "semver": ["semver@7.8.5", "", { "bin": "bin/semver.js" }, "sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA=="],
+    "semver": ["semver@7.8.6", "", { "bin": "bin/semver.js" }, "sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw=="],
 
     "sequelize": ["sequelize@6.37.8", "", { "dependencies": { "@types/debug": "^4.1.8", "@types/validator": "^13.7.17", "debug": "^4.3.4", "dottie": "^2.0.6", "inflection": "^1.13.4", "lodash": "^4.17.21", "moment": "^2.29.4", "moment-timezone": "^0.5.43", "pg-connection-string": "^2.6.1", "retry-as-promised": "^7.0.4", "semver": "^7.5.4", "sequelize-pool": "^7.1.0", "toposort-class": "^1.0.1", "uuid": "^8.3.2", "validator": "^13.9.0", "wkx": "^0.5.0" } }, "sha512-HJ0IQFqcTsTiqbEgiuioYFMSD00TP6Cz7zoTti+zVVBwVe9fEhev9cH6WnM3XU31+ABS356durAb99ZuOthnKw=="],
 
@@ -730,7 +730,7 @@
 
     "uri-js-replace": ["uri-js-replace@1.0.2", "", {}, "sha512-VeBBt/nMxedczht3KDL2yBBMJqIxpCQLMZp3UJ1otcWwUHdQW4IiyHpJivExzSK+FdxTowRfGL4FmwDqH9+S8Q=="],
 
-    "used-deps-analyzer": ["used-deps-analyzer@0.4.1", "", { "optionalDependencies": { "colors": "1.4.0" }, "bin": "bin/cmd.js" }, "sha512-JVnRe2Q3xi8cuhvItaSyRBq+WhLQCXSL7LSfTUHQFQwhsbwt4CfCFP7rUqdFAZEQxVNs0BcUELSqrZcWoFKDDQ=="],
+    "used-deps-analyzer": ["used-deps-analyzer@0.4.2", "", { "optionalDependencies": { "colors": "1.4.0" }, "bin": { "used-deps-analyzer": "bin/cmd.js" } }, "sha512-zI1q9sQtD6sAoQoxwCu7HIeybr2szCesnrN1F073a9hzU8v+pytE1PXAUA2xSbfRSA93XlA9dcWkSEmgngemTg=="],
 
     "uuid": ["uuid@11.1.1", "", { "bin": "dist/esm/bin/uuid" }, "sha512-vIYxrBCC/N/K+Js3qSN88go7kIfNPssr/hHCesKCQNAjmgvYS2oqr69kIufEG+O4+PfezOH4EbIeHCfFov8ZgQ=="],
 
@@ -794,6 +794,8 @@
 
     "@typescript-eslint/typescript-estree/@typescript-eslint/types": ["@typescript-eslint/types@8.71.2", "", {}, "sha512-y5Ukl3oVp7e/VGxqIoEXoeb/Roj71PAJ4WG/N/RGj+eeDvKRLM15kGr9MijLbN0i03S52zxu31Z98E5gWChJKw=="],
 
+    "@typescript-eslint/typescript-estree/semver": ["semver@7.8.5", "", { "bin": "bin/semver.js" }, "sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA=="],
+
     "@typescript-eslint/utils/@typescript-eslint/types": ["@typescript-eslint/types@8.71.2", "", {}, "sha512-y5Ukl3oVp7e/VGxqIoEXoeb/Roj71PAJ4WG/N/RGj+eeDvKRLM15kGr9MijLbN0i03S52zxu31Z98E5gWChJKw=="],
 
     "@typescript-eslint/visitor-keys/@typescript-eslint/types": ["@typescript-eslint/types@8.71.2", "", {}, "sha512-y5Ukl3oVp7e/VGxqIoEXoeb/Roj71PAJ4WG/N/RGj+eeDvKRLM15kGr9MijLbN0i03S52zxu31Z98E5gWChJKw=="],
@@ -808,15 +810,21 @@
 
     "eslint/ignore": ["ignore@5.3.2", "", {}, "sha512-hsBTNUqQTDwkWtcdYI2i06Y/nUBEsNEDJKjWdigLvegy8kDuJAS8uRlpkkcQpyEXL0Z/pjDy5HBmMjRCJ2gq+g=="],
 
+    "eslint-compat-utils/semver": ["semver@7.8.5", "", { "bin": "bin/semver.js" }, "sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA=="],
+
     "eslint-plugin-n/ignore": ["ignore@5.3.2", "", {}, "sha512-hsBTNUqQTDwkWtcdYI2i06Y/nUBEsNEDJKjWdigLvegy8kDuJAS8uRlpkkcQpyEXL0Z/pjDy5HBmMjRCJ2gq+g=="],
+
+    "eslint-plugin-n/semver": ["semver@7.8.5", "", { "bin": "bin/semver.js" }, "sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA=="],
 
     "eslint-plugin-react/semver": ["semver@6.3.1", "", { "bin": "bin/semver.js" }, "sha512-BR7VvDCVHO+q2xBEWskxS6DJE1qRnb7DxzUrogb71CWoSficBxYsiAGd+Kl0mmq/MprG9yArRkyrQxTO6XjMzA=="],
 
     "express-openapi-validate/ajv": ["ajv@8.20.0", "", { "dependencies": { "fast-deep-equal": "^3.1.3", "fast-uri": "^3.0.1", "json-schema-traverse": "^1.0.0", "require-from-string": "^2.0.2" } }, "sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA=="],
 
+    "express-openapi-validate/semver": ["semver@7.8.5", "", { "bin": "bin/semver.js" }, "sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA=="],
+
     "node-exports-info/semver": ["semver@6.3.1", "", { "bin": "bin/semver.js" }, "sha512-BR7VvDCVHO+q2xBEWskxS6DJE1qRnb7DxzUrogb71CWoSficBxYsiAGd+Kl0mmq/MprG9yArRkyrQxTO6XjMzA=="],
 
-    "node-pluginsmanager/semver": ["semver@7.8.6", "", { "bin": "bin/semver.js" }, "sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw=="],
+    "sequelize/semver": ["semver@7.8.5", "", { "bin": "bin/semver.js" }, "sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA=="],
 
     "@apidevtools/swagger-parser/ajv/json-schema-traverse": ["json-schema-traverse@1.0.0", "", {}, "sha512-NM8/P9n3XjXhIZn1lLhkFaACTOURQXjWhV4BA/RnOv8xvgqtqpAX9IO4mRQxSx1Rlo4tqzeqb0sOlruaOy3dug=="],
 
