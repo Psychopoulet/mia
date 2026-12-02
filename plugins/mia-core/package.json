@@ -60,7 +60,7 @@
   },
 
   "dependencies": {
-    "node-pluginsmanager-plugin": "7.4.6"
+    "node-pluginsmanager-plugin": "7.4.7"
   },
   "devDependencies": {
     "@types/express": "5.0.6",
@@ -75,7 +75,7 @@
     "husky": "9.1.7",
     "node-confmanager": "1.15.2",
     "node-containerpattern": "1.12.2",
-    "node-pluginsmanager": "3.8.4",
+    "node-pluginsmanager": "3.8.5",
     "openapi-typescript": "7.13.0",
     "react": "19.3.1",
     "react-bootstrap-fontawesome": "git+ssh://git@github.com/Psychopoulet/react-bootstrap-fontawesome",
