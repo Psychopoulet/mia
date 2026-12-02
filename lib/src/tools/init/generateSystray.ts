@@ -7,13 +7,13 @@
     // natives
     import { spawn } from "node:child_process";
     import { chmod, cp, mkdir, readFile, stat } from "node:fs/promises";
-    import { homedir } from "node:os";
     import { join } from "node:path";
 
     // externals
     import SysTray from "systray2";
 
     // locals
+    import appHome from "../appHome";
     import installRoot from "../installRoot";
 
 // types & interfaces
@@ -348,7 +348,7 @@ export function preparePlatformTray (platform: string, root: string, cacheRoot: 
 
 export function prepareInstalledTray (): Promise<void> {
 
-    return preparePlatformTray(process.platform, installRoot(), homedir());
+    return preparePlatformTray(process.platform, installRoot(), appHome());
 
 }
 

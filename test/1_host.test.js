@@ -2,7 +2,7 @@
 
     // natives
     const { mkdtemp, rm } = require("node:fs/promises");
-    const { tmpdir } = require("node:os");
+    const { homedir, tmpdir } = require("node:os");
     const { join } = require("node:path");
     const { rejects, strictEqual } = require("node:assert");
 
@@ -12,6 +12,7 @@
     const ConfManager = require("node-confmanager");
 
     // locals
+    const appHome = require("../lib/src/tools/appHome.ts").default;
     const extractToken = require("../lib/src/tools/extractToken.ts").default;
     const { sign, verify } = require("../lib/src/tools/AuthJWT.ts");
     const authorization = require("../lib/src/api/authorization.ts").default;
@@ -73,6 +74,48 @@
 // tests
 
 describe("host helpers", () => {
+
+    it("should follow the live home and fall back to homedir", () => {
+
+        const previousHome = process.env.HOME;
+        const previousProfile = process.env.USERPROFILE;
+
+        try {
+
+            process.env.USERPROFILE = "C:\\from-profile";
+            process.env.HOME = "C:\\from-home";
+            strictEqual(appHome(), "C:\\from-profile");
+
+            process.env.USERPROFILE = "   ";
+            strictEqual(appHome(), "C:\\from-home");
+
+            delete process.env.USERPROFILE;
+            strictEqual(appHome(), "C:\\from-home");
+
+            process.env.HOME = "   ";
+            strictEqual(appHome(), homedir());
+
+        }
+        finally {
+
+            if ("undefined" === typeof previousHome) {
+                delete process.env.HOME;
+            }
+            else {
+                process.env.HOME = previousHome;
+            }
+
+            if ("undefined" === typeof previousProfile) {
+                delete process.env.USERPROFILE;
+            }
+            else {
+                process.env.USERPROFILE = previousProfile;
+            }
+
+        }
+
+    });
+
 
     let root = "";
     let container = null;
