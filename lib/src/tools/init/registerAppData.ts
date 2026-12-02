@@ -2,8 +2,11 @@
 
     // natives
     import { readFile } from "node:fs";
-    import { homedir } from "node:os";
     import { join } from "node:path";
+
+    // locals
+    import appHome from "../appHome";
+    import installRoot from "../installRoot";
 
 // types & interfaces
 
@@ -23,13 +26,15 @@ export default function registerAppData (container: ContainerPattern): Promise<v
 
     return new Promise((resolve: (content: iPackageData) => void, reject: (err: Error) => void): void => {
 
-        const packageFile: string = join(__dirname, "..", "..", "..", "..", "package.json");
+        const packageFile: string = join(installRoot(), "package.json");
 
         return readFile(packageFile, "utf-8", (err: Error | null, content: string): void => {
             return err ? reject(err) : resolve(JSON.parse(content) as iPackageData);
         });
 
     }).then((packageData: iPackageData): void => {
+
+        const home: string = appHome();
 
         // app
         container
@@ -51,21 +56,21 @@ export default function registerAppData (container: ContainerPattern): Promise<v
         // directories
         container
             .skeleton("data-directory", "string")
-            .set("data-directory", join(homedir(), container.get<string>("app.name"), "data"))
+            .set("data-directory", join(home, container.get<string>("app.name"), "data"))
             .document("data-directory", "Where the application's data are registered")
 
             .skeleton("plugins-data-directory", "string")
-            .set("plugins-data-directory", join(homedir(), container.get<string>("app.name"), "data", "plugins"))
+            .set("plugins-data-directory", join(home, container.get<string>("app.name"), "data", "plugins"))
             .document("plugins-data-directory", "Where the application's plugins data are registered")
 
             .skeleton("plugins-directory", "string")
-            .set("plugins-directory", join(homedir(), container.get<string>("app.name"), "plugins"))
+            .set("plugins-directory", join(home, container.get<string>("app.name"), "plugins"))
             .document("plugins-directory", "Where the application's plugins are stored and executed");
 
         // logs
         container
             .skeleton("logs-directory", "string")
-            .set("logs-directory", join(homedir(), container.get<string>("app.name"), "data", "logs"))
+            .set("logs-directory", join(home, container.get<string>("app.name"), "data", "logs"))
             .document("logs-directory", "The application's directory where the logs are registered");
 
         // database
