@@ -38,8 +38,7 @@
     "check-node-engine": "bunx check-node-engine && bun run --cwd ./plugins/mia-core check-node-engine",
     "check-requires": "bunx used-deps-analyzer \"./package.json\" \"./lib/src\" --no-dev --shadows @fortawesome/fontawesome-free bootstrap pg --misscalled \"{ \\\"module\\\": \\\"@fortawesome/fontawesome-free\\\", \\\"call\\\": \\\"@fortawesome\\\" }\" && bun run --cwd ./plugins/mia-core check-requires",
     "check-updates": "bunx check-version-modules --no-fail-at-major --fail-at-minor --fail-at-patch && bun run --cwd ./plugins/mia-core check-updates",
-    "unit-tests": "bun test --conditions=require --coverage --max-concurrency=1 && bun run --cwd ./plugins/mia-core unit-tests",
-    "unit-tests-local": "bun test --conditions=require --coverage --coverage-reporter=text --max-concurrency=1 && bun run --cwd ./plugins/mia-core unit-tests-local",
+    "unit-tests": "bun test --conditions=require --coverage --coverage-reporter=text --coverage-reporter=lcov",
 
     "tests": "bun run lint && bun run check-node-engine && bun run check-requires && bun run check-updates && bun run build && bun run unit-tests",
 
