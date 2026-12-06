@@ -1,3 +1,4 @@
+.cursor/plans
 coverage/
 lib/src/Descriptor.ts
 public/dist/
