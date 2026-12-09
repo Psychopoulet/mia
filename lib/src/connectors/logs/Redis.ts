@@ -447,16 +447,6 @@
 
     }
 
-    function _stored (container: ContainerPattern): LogsTransportRedis | null {
-
-        if (!container.has(CONTAINER_KEY)) {
-            return null;
-        }
-
-        return container.get<LogsTransportRedis>(CONTAINER_KEY);
-
-    }
-
 // module
 
 export default class LogsTransportRedis extends Transport {
@@ -534,28 +524,6 @@ export default class LogsTransportRedis extends Transport {
 
         });
 
-    }
-
-}
-
-export function openRedisLogs (container: ContainerPattern): Promise<void> {
-
-    const logs: LogsTransportRedis | null = _stored(container);
-
-    if (null === logs) {
-        return Promise.resolve();
-    }
-
-    return logs.open();
-
-}
-
-export function closeRedisLogs (container: ContainerPattern): void {
-
-    const logs: LogsTransportRedis | null = _stored(container);
-
-    if (null !== logs) {
-        logs.close();
     }
 
 }

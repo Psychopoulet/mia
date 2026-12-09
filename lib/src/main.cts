@@ -14,8 +14,7 @@
     import ensureAppDirectories from "./tools/init/ensureAppDirectories";
     import generateConf from "./tools/init/generateConf";
     import generateDatabase from "./tools/init/generateDatabase";
-    import generateLogger from "./tools/init/generateLogger";
-    import { closeRedisLogs } from "./tools/init/redisLogs";
+    import generateLogger, { closeLogs } from "./tools/init/generateLogger";
     import managePlugins from "./tools/init/managePlugins";
     import generateServer from "./tools/init/generateServer";
     import generateSystray from "./tools/init/generateSystray";
@@ -132,7 +131,7 @@ export default function startApplication (): Promise<void> {
 
             }).then((): void => {
 
-                closeRedisLogs(container);
+                closeLogs(container);
                 process.exit(0);
 
             }).catch((err: Error): void => {
