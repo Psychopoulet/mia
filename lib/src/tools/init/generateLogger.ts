@@ -9,7 +9,7 @@
     import Transport from "winston-transport";
 
     // locals
-    import TransportConsole from "../../connectors/logs/Console";
+    import LogsTransportConsole from "../../connectors/logs/Console";
     import Log from "../models/Log";
     import { mountRedisLogs, openRedisLogs } from "./redisLogs";
 
@@ -132,7 +132,7 @@ export default function generateLogger (container: ContainerPattern): Promise<vo
 
     if (_on(conf, "logs.console.enable")) {
 
-        transports.push(new TransportConsole(logLevel));
+        transports.push(new LogsTransportConsole(logLevel));
 
     }
 

@@ -9,7 +9,7 @@
 
 // module
 
-export default class TransportConsole extends winston.transports.Console {
+export default class LogsTransportConsole extends winston.transports.Console {
 
     public constructor (level: string) {
 
