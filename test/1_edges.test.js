@@ -309,7 +309,7 @@ describe("host edges", () => {
         await generateLogger(container);
 
         const transport = container.get("log").transports.find((item) => {
-            return "SequelizeTransport" === item.constructor.name;
+            return "LogsSequelizeTransport" === item.constructor.name;
         });
 
         await new Promise((resolve) => {

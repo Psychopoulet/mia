@@ -2,19 +2,19 @@
 
     // externals
     import winston from "winston";
-    import Transport from "winston-transport";
 
     // locals
     import LogsTransportConsole from "../../connectors/logs/Console";
     import LogsTransportFiles from "../../connectors/logs/Files";
     import LogsTransportRedis, { openRedisLogs } from "../../connectors/logs/Redis";
-    import Log from "../models/Log";
+    import LogsSequelizeTransport from "../../connectors/logs/Sequelize";
 
 // types & interfaces
 
     // externals
     import type ConfManager from "node-confmanager";
     import type ContainerPattern from "node-containerpattern";
+    import type Transport from "winston-transport";
 
     // locals
 
@@ -27,59 +27,11 @@
         "debug": (content: string) => void
     }
 
-    interface iLogInfo {
-        [key: string]: unknown;
-        "level"?: unknown;
-        "message"?: unknown;
-        "timestamp"?: unknown;
-    }
-
-// consts
-
-    const TIMESTAMP_FORMAT = "YYYY-MM-DD HH:mm:ss";
-
 // private
 
     function _on (conf: ConfManager, key: string): boolean {
 
         return conf.has(key) && conf.get<boolean>(key);
-
-    }
-
-    class SequelizeTransport extends Transport {
-
-        public log (info: iLogInfo, callback: () => void): void {
-
-            const { level, message, "timestamp": rawTimestamp, ...meta } = info;
-
-            let timestamp: Date = new Date();
-
-            if (rawTimestamp instanceof Date) {
-                timestamp = rawTimestamp;
-            }
-            else if ("string" === typeof rawTimestamp || "number" === typeof rawTimestamp) {
-                timestamp = new Date(rawTimestamp);
-            }
-
-            Log.create({
-                "level": String(level),
-                "message": String(message),
-                "timestamp": Number.isNaN(timestamp.getTime()) ? new Date() : timestamp,
-                "meta": 0 < Object.keys(meta).length ? meta : null
-            }).then((): void => {
-
-                this.emit("logged", info);
-                callback();
-
-            }).catch((err: Error): void => {
-
-                // never log through Winston here: that would recurse into this transport
-                this.emit("error", err);
-                callback();
-
-            });
-
-        }
 
     }
 
@@ -100,12 +52,7 @@ export default function generateLogger (container: ContainerPattern): Promise<vo
 
     if (_on(conf, "logs.sql.enable")) {
 
-        transports.push(new SequelizeTransport({
-            "level": logLevel,
-            "format": winston.format.timestamp({
-                "format": TIMESTAMP_FORMAT
-            })
-        }));
+        transports.push(new LogsSequelizeTransport(logLevel, container));
 
     }
 
