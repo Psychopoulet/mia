@@ -10,6 +10,7 @@
 
     // locals
     import Log from "../models/Log";
+    import "./redisLogs";
 
 // types & interfaces
 
