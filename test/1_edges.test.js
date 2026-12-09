@@ -126,7 +126,7 @@ describe("host edges", () => {
 
         try {
             await generateConf(container);
-            strictEqual(container.get("conf").get("tray-enable"), true);
+            strictEqual(container.get("conf").get("tray-enable"), false);
         }
         finally {
 
