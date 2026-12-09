@@ -189,7 +189,7 @@ describe("redis log boot", () => {
         strictEqual(_has(container, "SequelizeTransport"), true);
         strictEqual(_has(container, "LogsTransportConsole"), true);
         strictEqual(_has(container, "LogsTransportFiles"), false);
-        strictEqual(_has(container, "RedisLogsTransport"), false);
+        strictEqual(_has(container, "LogsTransportRedis"), false);
 
     });
 
@@ -201,7 +201,7 @@ describe("redis log boot", () => {
         strictEqual(_has(container, "SequelizeTransport"), true);
         strictEqual(_has(container, "LogsTransportConsole"), false);
         strictEqual(_has(container, "LogsTransportFiles"), false);
-        strictEqual(_has(container, "RedisLogsTransport"), false);
+        strictEqual(_has(container, "LogsTransportRedis"), false);
 
     });
 
@@ -252,7 +252,7 @@ describe("redis log boot", () => {
         container.get("conf").set("logs.redis.enable", false);
         container.get("conf").set("logs.redis.host", "127.0.0.1");
         await generateLogger(container);
-        strictEqual(_has(container, "RedisLogsTransport"), false);
+        strictEqual(_has(container, "LogsTransportRedis"), false);
 
     });
 
@@ -267,7 +267,7 @@ describe("redis log boot", () => {
         await rejects(() => {
             return generateLogger(container);
         });
-        strictEqual(_has(container, "RedisLogsTransport"), true);
+        strictEqual(_has(container, "LogsTransportRedis"), true);
         strictEqual(_has(container, "SequelizeTransport"), true);
         strictEqual(container.get("logs"), "sql");
         closeRedisLogs(container);
@@ -281,7 +281,7 @@ describe("redis log boot", () => {
         container.get("conf").set("logs.redis.enable", true);
         container.get("conf").set("logs.redis.host", "");
         await generateLogger(container);
-        strictEqual(_has(container, "RedisLogsTransport"), false);
+        strictEqual(_has(container, "LogsTransportRedis"), false);
         strictEqual(_has(container, "SequelizeTransport"), true);
 
     });
