@@ -6,6 +6,10 @@
 
 // types & interfaces
 
+    // externals
+    import type ConfManager from "node-confmanager";
+    import type ContainerPattern from "node-containerpattern";
+
     // locals
 
     interface iLogInfo {
@@ -72,6 +76,7 @@
 
     // equal scores are ordered by member, so the id is padded to keep numeric order
     const MEMBER_WIDTH: number = 16;
+    const CONTAINER_KEY: string = "redis-logs";
 
 // private
 
@@ -164,9 +169,9 @@
 
         readonly #client: iRedisLogsClient;
 
-        public constructor (client: iRedisLogsClient) {
+        public constructor (client: iRedisLogsClient, level?: string) {
 
-            super();
+            super("string" === typeof level ? { "level": level } : {});
 
             this.#client = client;
 
@@ -429,12 +434,70 @@
 
     }
 
+    function _on (conf: ConfManager, key: string): boolean {
+
+        return conf.has(key) && conf.get<boolean>(key);
+
+    }
+
+    function _host (conf: ConfManager): string {
+
+        if (!conf.has("logs.redis.host")) {
+            return "";
+        }
+
+        const host: unknown = conf.get("logs.redis.host");
+
+        return "string" === typeof host ? host.trim() : "";
+
+    }
+
+    function _connection (conf: ConfManager, host: string): iRedisLogsConnection {
+
+        const connection: iRedisLogsConnection = {
+            "host": host
+        };
+
+        if (conf.has("logs.redis.port")) {
+            connection.port = conf.get<number>("logs.redis.port");
+        }
+
+        if (conf.has("logs.redis.username")) {
+            connection.username = conf.get<string>("logs.redis.username");
+        }
+
+        if (conf.has("logs.redis.password")) {
+            connection.password = conf.get<string>("logs.redis.password");
+        }
+
+        if (conf.has("logs.redis.db")) {
+            connection.db = conf.get<number>("logs.redis.db");
+        }
+
+        if (conf.has("logs.redis.tls")) {
+            connection.tls = conf.get<boolean>("logs.redis.tls");
+        }
+
+        return connection;
+
+    }
+
+    function _stored (container: ContainerPattern): iRedisLogs | null {
+
+        if (!container.has(CONTAINER_KEY)) {
+            return null;
+        }
+
+        return container.get<iRedisLogs>(CONTAINER_KEY);
+
+    }
+
 // module
 
-export function createRedisLogs (client: iRedisLogsClient): iRedisLogs {
+export function createRedisLogs (client: iRedisLogsClient, level?: string): iRedisLogs {
 
     return {
-        "transport": new RedisLogsTransport(client),
+        "transport": new RedisLogsTransport(client, level),
         "reader": _reader(client),
         "open": (): Promise<void> => {
 
@@ -455,5 +518,49 @@ export function createRedisLogsClient (connection: iRedisLogsConnection): RedisC
     return new RedisClient(_redisUrl(connection), {
         "autoReconnect": false
     });
+
+}
+
+export function mountRedisLogs (container: ContainerPattern, conf: ConfManager, level: string): Transport | null {
+
+    const host: string = _host(conf);
+
+    if (!_on(conf, "logs.redis.enable") || "" === host) {
+        return null;
+    }
+
+    const logs: iRedisLogs = createRedisLogs(createRedisLogsClient(_connection(conf, host)), level);
+
+    container.set(CONTAINER_KEY, logs);
+
+    return logs.transport;
+
+}
+
+export function openRedisLogs (container: ContainerPattern): Promise<void> {
+
+    const logs: iRedisLogs | null = _stored(container);
+
+    if (null === logs) {
+        return Promise.resolve();
+    }
+
+    return logs.open().catch((err: Error): never => {
+
+        logs.close();
+        container.delete(CONTAINER_KEY);
+        throw err;
+
+    });
+
+}
+
+export function closeRedisLogs (container: ContainerPattern): void {
+
+    const logs: iRedisLogs | null = _stored(container);
+
+    if (null !== logs) {
+        logs.close();
+    }
 
 }
