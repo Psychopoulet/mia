@@ -111,11 +111,7 @@ export default function generateLogger (container: ContainerPattern): Promise<vo
 
     if (_on(conf, "logs.redis.enable")) {
 
-        const transport: LogsTransportRedis = new LogsTransportRedis(logLevel, container);
-
-        if (container.has("redis-logs")) {
-            transports.push(transport);
-        }
+        transports.push(new LogsTransportRedis(logLevel, container));
 
     }
 
@@ -160,15 +156,20 @@ export default function generateLogger (container: ContainerPattern): Promise<vo
     container.set("log", logger);
 
     container
-        .skeleton("logs", "string")
-        .limit("logs", [ "sql", "redis" ])
-        .document("logs", "Log store used to read persisted logs");
+        .skeleton("db-logs-type", "string")
+        .limit("db-logs-type", [
+            "unknown",
+            "sql",
+            "redis"
+        ])
+        .set("db-logs-type", "unknown")
+        .document("db-logs-type", "Database that stores the logs available for reading");
 
     if (_on(conf, "logs.sql.enable")) {
-        container.set("logs", "sql");
+        container.set("db-logs-type", "sql");
     }
-    else if (container.has("redis-logs")) {
-        container.set("logs", "redis");
+    else if (_on(conf, "logs.redis.enable")) {
+        container.set("db-logs-type", "redis");
     }
 
     return openRedisLogs(container);

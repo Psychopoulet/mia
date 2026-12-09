@@ -51,13 +51,13 @@
 
     function _applyLogs (container, options) {
 
-        if (options && Object.hasOwn(options, "logs")) {
+        if (options && Object.hasOwn(options, "db-logs-type")) {
 
-            if (null === options.logs) {
-                container.delete("logs");
+            if (null === options["db-logs-type"]) {
+                container.delete("db-logs-type");
             }
             else {
-                container.set("logs", options.logs);
+                container.set("db-logs-type", options["db-logs-type"]);
             }
 
         }
@@ -143,7 +143,7 @@ describe("mediator log source", () => {
         const mediator = await _mediator({
             "descriptor": descriptor,
             "resourcesDir": resourcesDir,
-            "logs": "sql",
+            "db-logs-type": "sql",
             "redisLogs": {
                 "reader": _redisReader([ _row("from redis") ], calls)
             }
@@ -176,7 +176,7 @@ describe("mediator log source", () => {
         const mediator = await _mediator({
             "descriptor": descriptor,
             "resourcesDir": resourcesDir,
-            "logs": "redis",
+            "db-logs-type": "redis",
             "redisLogs": {
                 "reader": _redisReader([ _row("from redis") ], calls)
             }
@@ -201,7 +201,7 @@ describe("mediator log source", () => {
         const mediator = await _mediator({
             "descriptor": descriptor,
             "resourcesDir": resourcesDir,
-            "logs": null
+            "db-logs-type": null
         });
         const query = {
             "from": FROM,

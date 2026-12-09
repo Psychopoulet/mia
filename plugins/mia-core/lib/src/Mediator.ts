@@ -76,11 +76,11 @@
 
     function _logsStore (container: ContainerPattern): iLogsStore {
 
-        if (!container.has("logs")) {
+        if (!container.has("db-logs-type")) {
             throw new NotFoundError("No log store");
         }
 
-        const source: string = container.get<string>("logs");
+        const source: string = container.get<string>("db-logs-type");
 
         if ("sql" === source) {
             return Log;

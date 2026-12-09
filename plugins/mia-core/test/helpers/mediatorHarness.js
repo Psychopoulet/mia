@@ -131,7 +131,7 @@
             "app.name": "mia-core",
             "app.version": "1.0.0",
             "app.description": "MIA core plugin — authentication, plugin lifecycle, and the main web UI.",
-            "logs": "sql",
+            "db-logs-type": "sql",
             "conf": {
                 "get": () => {
                     return "test-secret";
