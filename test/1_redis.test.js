@@ -186,7 +186,7 @@ describe("redis log boot", () => {
         const container = await _open(join(root, "debug-on"));
 
         await generateLogger(container);
-        strictEqual(_has(container, "SequelizeTransport"), true);
+        strictEqual(_has(container, "LogsSequelizeTransport"), true);
         strictEqual(_has(container, "LogsTransportConsole"), true);
         strictEqual(_has(container, "LogsTransportFiles"), false);
         strictEqual(_has(container, "LogsTransportRedis"), false);
@@ -198,7 +198,7 @@ describe("redis log boot", () => {
         const container = await _open(join(root, "debug-off"), "debug=false\n");
 
         await generateLogger(container);
-        strictEqual(_has(container, "SequelizeTransport"), true);
+        strictEqual(_has(container, "LogsSequelizeTransport"), true);
         strictEqual(_has(container, "LogsTransportConsole"), false);
         strictEqual(_has(container, "LogsTransportFiles"), false);
         strictEqual(_has(container, "LogsTransportRedis"), false);
@@ -241,7 +241,7 @@ describe("redis log boot", () => {
 
         container.get("conf").set("logs.sql.enable", false);
         await generateLogger(container);
-        strictEqual(_has(container, "SequelizeTransport"), false);
+        strictEqual(_has(container, "LogsSequelizeTransport"), false);
 
     });
 
@@ -268,7 +268,7 @@ describe("redis log boot", () => {
             return generateLogger(container);
         });
         strictEqual(_has(container, "LogsTransportRedis"), true);
-        strictEqual(_has(container, "SequelizeTransport"), true);
+        strictEqual(_has(container, "LogsSequelizeTransport"), true);
         strictEqual(container.get("db-logs-type"), "sql");
         closeRedisLogs(container);
 
@@ -282,7 +282,7 @@ describe("redis log boot", () => {
         container.get("conf").set("logs.redis.host", "");
         await generateLogger(container);
         strictEqual(_has(container, "LogsTransportRedis"), true);
-        strictEqual(_has(container, "SequelizeTransport"), true);
+        strictEqual(_has(container, "LogsSequelizeTransport"), true);
 
     });
 
