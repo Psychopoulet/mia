@@ -269,19 +269,19 @@ describe("redis log boot", () => {
         });
         strictEqual(_has(container, "LogsTransportRedis"), true);
         strictEqual(_has(container, "SequelizeTransport"), true);
-        strictEqual(container.get("logs"), "sql");
+        strictEqual(container.get("db-logs-type"), "sql");
         closeRedisLogs(container);
 
     });
 
-    it("should omit Redis when the host is empty", async () => {
+    it("should add Redis when logs.redis.enable is true even with an empty host", async () => {
 
         const container = await _open(join(root, "redis-empty"));
 
         container.get("conf").set("logs.redis.enable", true);
         container.get("conf").set("logs.redis.host", "");
         await generateLogger(container);
-        strictEqual(_has(container, "LogsTransportRedis"), false);
+        strictEqual(_has(container, "LogsTransportRedis"), true);
         strictEqual(_has(container, "SequelizeTransport"), true);
 
     });
