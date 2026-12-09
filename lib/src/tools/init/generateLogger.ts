@@ -7,8 +7,8 @@
     // locals
     import LogsTransportConsole from "../../connectors/logs/Console";
     import LogsTransportFiles from "../../connectors/logs/Files";
+    import LogsTransportRedis, { openRedisLogs } from "../../connectors/logs/Redis";
     import Log from "../models/Log";
-    import { mountRedisLogs, openRedisLogs } from "./redisLogs";
 
 // types & interfaces
 
@@ -91,7 +91,6 @@ export default function generateLogger (container: ContainerPattern): Promise<vo
     const logLevel: string = conf.get<boolean>("debug") ? "debug" : "info";
     const logsDirectory: string = container.get<string>("logs-directory");
     const transports: Transport[] = [];
-    const redis: Transport | null = mountRedisLogs(container, conf, logLevel);
 
     if (_on(conf, "logs.file.enable")) {
 
@@ -110,8 +109,14 @@ export default function generateLogger (container: ContainerPattern): Promise<vo
 
     }
 
-    if (null !== redis) {
-        transports.push(redis);
+    if (_on(conf, "logs.redis.enable")) {
+
+        const transport: LogsTransportRedis = new LogsTransportRedis(logLevel, container);
+
+        if (container.has("redis-logs")) {
+            transports.push(transport);
+        }
+
     }
 
     if (_on(conf, "logs.console.enable")) {
@@ -154,10 +159,15 @@ export default function generateLogger (container: ContainerPattern): Promise<vo
 
     container.set("log", logger);
 
+    container
+        .skeleton("logs", "string")
+        .limit("logs", [ "sql", "redis" ])
+        .document("logs", "Log store used to read persisted logs");
+
     if (_on(conf, "logs.sql.enable")) {
         container.set("logs", "sql");
     }
-    else if (null !== redis) {
+    else if (container.has("redis-logs")) {
         container.set("logs", "redis");
     }
 
