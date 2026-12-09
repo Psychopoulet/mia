@@ -6,7 +6,7 @@
     // locals
     import LogsTransportConsole from "../../connectors/logs/Console";
     import LogsTransportFiles from "../../connectors/logs/Files";
-    import LogsTransportRedis, { openRedisLogs } from "../../connectors/logs/Redis";
+    import LogsTransportRedis from "../../connectors/logs/Redis";
     import LogsSequelizeTransport from "../../connectors/logs/Sequelize";
 
 // types & interfaces
@@ -43,6 +43,7 @@ export default function generateLogger (container: ContainerPattern): Promise<vo
     const logLevel: string = conf.get<boolean>("debug") ? "debug" : "info";
     const logsDirectory: string = container.get<string>("logs-directory");
     const transports: Transport[] = [];
+    let transportRedis: LogsTransportRedis | null = null;
 
     if (_on(conf, "logs.file.enable")) {
 
@@ -58,7 +59,8 @@ export default function generateLogger (container: ContainerPattern): Promise<vo
 
     if (_on(conf, "logs.redis.enable")) {
 
-        transports.push(new LogsTransportRedis(logLevel, container));
+        transportRedis = new LogsTransportRedis(logLevel, container);
+        transports.push(transportRedis);
 
     }
 
@@ -119,6 +121,14 @@ export default function generateLogger (container: ContainerPattern): Promise<vo
         container.set("db-logs-type", "redis");
     }
 
-    return openRedisLogs(container);
+    return null === transportRedis ? Promise.resolve() : transportRedis.open();
+
+}
+
+export function closeLogs (container: ContainerPattern): void {
+
+    if (container.has("redis-logs")) {
+        container.get<LogsTransportRedis>("redis-logs").close();
+    }
 
 }
