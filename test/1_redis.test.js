@@ -188,7 +188,7 @@ describe("redis log boot", () => {
         await generateLogger(container);
         strictEqual(_has(container, "SequelizeTransport"), true);
         strictEqual(_has(container, "LogsTransportConsole"), true);
-        strictEqual(_has(container, "DailyRotateFile"), false);
+        strictEqual(_has(container, "LogsTransportFiles"), false);
         strictEqual(_has(container, "RedisLogsTransport"), false);
 
     });
@@ -200,7 +200,7 @@ describe("redis log boot", () => {
         await generateLogger(container);
         strictEqual(_has(container, "SequelizeTransport"), true);
         strictEqual(_has(container, "LogsTransportConsole"), false);
-        strictEqual(_has(container, "DailyRotateFile"), false);
+        strictEqual(_has(container, "LogsTransportFiles"), false);
         strictEqual(_has(container, "RedisLogsTransport"), false);
 
     });
@@ -211,7 +211,7 @@ describe("redis log boot", () => {
 
         container.get("conf").set("logs.file.enable", true);
         await generateLogger(container);
-        strictEqual(_has(container, "DailyRotateFile"), true);
+        strictEqual(_has(container, "LogsTransportFiles"), true);
 
     });
 
