@@ -40,6 +40,42 @@ export default function generateConf (container: ContainerPattern): Promise<void
             .skeleton("tray-enable", "boolean")
             .document("tray-enable", "Show the system tray icon");
 
+        confManager
+            .skeleton("logs", "object")
+            .document("logs", "Log transports")
+
+                .skeleton("logs.file", "object")
+                .document("logs.file", "Daily file log transport")
+                    .skeleton("logs.file.enable", "boolean")
+                    .document("logs.file.enable", "Write logs to the daily file")
+
+                .skeleton("logs.sql", "object")
+                .document("logs.sql", "Application database log transport")
+                    .skeleton("logs.sql.enable", "boolean")
+                    .document("logs.sql.enable", "Write logs to the application database")
+
+                .skeleton("logs.console", "object")
+                .document("logs.console", "Console log transport")
+                    .skeleton("logs.console.enable", "boolean")
+                    .document("logs.console.enable", "Write logs to the console")
+
+                .skeleton("logs.redis", "object")
+                .document("logs.redis", "Redis log transport")
+                    .skeleton("logs.redis.enable", "boolean")
+                    .document("logs.redis.enable", "Write logs to Redis")
+                    .skeleton("logs.redis.host", "string")
+                    .document("logs.redis.host", "Redis host")
+                    .skeleton("logs.redis.port", "integer")
+                    .document("logs.redis.port", "Redis port")
+                    .skeleton("logs.redis.username", "string")
+                    .document("logs.redis.username", "Redis username")
+                    .skeleton("logs.redis.password", "string")
+                    .document("logs.redis.password", "Redis password")
+                    .skeleton("logs.redis.db", "integer")
+                    .document("logs.redis.db", "Redis database index")
+                    .skeleton("logs.redis.tls", "boolean")
+                    .document("logs.redis.tls", "Use TLS for the Redis connection");
+
     const envFile: string = join(container.get<string>("data-directory"), ".env");
 
     // generate server key
@@ -76,7 +112,23 @@ export default function generateConf (container: ContainerPattern): Promise<void
         }
 
         if (!confManager.has("tray-enable")) {
-            confManager.set("tray-enable", true);
+            confManager.set("tray-enable", false);
+        }
+
+        if (!confManager.has("logs.console.enable")) {
+            confManager.set("logs.console.enable", confManager.get<boolean>("debug"));
+        }
+
+        if (!confManager.has("logs.file.enable")) {
+            confManager.set("logs.file.enable", false);
+        }
+
+        if (!confManager.has("logs.sql.enable")) {
+            confManager.set("logs.sql.enable", true);
+        }
+
+        if (!confManager.has("logs.redis.enable")) {
+            confManager.set("logs.redis.enable", false);
         }
 
         if (!confManager.get<boolean>("debug")) {

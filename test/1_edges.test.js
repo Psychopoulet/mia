@@ -126,7 +126,7 @@ describe("host edges", () => {
 
         try {
             await generateConf(container);
-            strictEqual(container.get("conf").get("tray-enable"), true);
+            strictEqual(container.get("conf").get("tray-enable"), false);
         }
         finally {
 
@@ -305,10 +305,11 @@ describe("host edges", () => {
         await generateDatabase(container);
         container.get("conf").set("debug", false);
         container.get("conf").set("port", 8000);
-        generateLogger(container);
+        container.get("conf").set("logs.sql.enable", true);
+        await generateLogger(container);
 
         const transport = container.get("log").transports.find((item) => {
-            return "SequelizeTransport" === item.constructor.name;
+            return "LogsSequelizeTransport" === item.constructor.name;
         });
 
         await new Promise((resolve) => {

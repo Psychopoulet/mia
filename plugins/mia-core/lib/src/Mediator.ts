@@ -34,6 +34,7 @@
     import type { sign as tSign } from "../../../../lib/src/tools/AuthJWT";
     import type tExtractToken from "../../../../lib/src/tools/extractToken";
     import type tLog from "../../../../lib/src/tools/models/Log";
+    import type { LogAttributes } from "../../../../lib/src/tools/models/Log";
     import type tToken from "../../../../lib/src/tools/models/Token";
     import type { AuthTokenPublic, FullAuthPublic } from "../../../../lib/src/tools/models/Token";
     import type tUser from "../../../../lib/src/tools/models/User";
@@ -42,6 +43,16 @@
     import type { operations, components } from "./Descriptor";
     import type { iGithubRepository } from "./utils/parseGithubPath";
     import type { iLogsRange } from "./utils/parseLogsRange";
+
+    interface iLogsStore {
+        "countInRange": (from: Date, to: Date, level?: string) => Promise<number>;
+        "findInRange": (from: Date, to: Date, level?: string, limit?: number) => Promise<LogAttributes[]>;
+        "destroyInRange": (from: Date, to: Date) => Promise<number>;
+        "getLogsLimits": () => Promise<{
+            "oldest": Date;
+            "newest": Date;
+        }>;
+    }
 
 // runtime bindings (host mia project, TypeScript sources)
 
@@ -60,6 +71,26 @@
         return getCaller((token: string): Promise<FullAuthPublic | undefined> => {
             return Token.getUserByToken(token);
         }, url);
+
+    }
+
+    function _logsStore (container: ContainerPattern): iLogsStore {
+
+        if (!container.has("db-logs-type")) {
+            throw new NotFoundError("No log store");
+        }
+
+        const source: string = container.get<string>("db-logs-type");
+
+        if ("sql" === source) {
+            return Log;
+        }
+
+        if ("redis" === source && container.has("redis-logs")) {
+            return container.get<{ "reader": iLogsStore }>("redis-logs").reader;
+        }
+
+        throw new NotFoundError("No log store");
 
     }
 
@@ -694,23 +725,25 @@ export default class MediatorCore extends Mediator<iEventsMinimal & {
     public getLogs (url: iUrlAllowedParameters): Promise<operations["getLogs"]["responses"]["200"]["content"]["text/plain"]> {
 
         const urlParamsQuery: operations["getLogs"]["parameters"]["query"] = (url.query ?? {}) as operations["getLogs"]["parameters"]["query"];
+        const container: ContainerPattern = this._getContainer();
 
-        return Promise.resolve().then((): Promise<tLog[]> => {
+        return Promise.resolve().then((): Promise<LogAttributes[]> => {
 
             const range: iLogsRange = parseLogsRange(url.query);
             const limit: number = parseLogsLimit(url.query);
+            const store: iLogsStore = _logsStore(container);
 
-            return Log.countInRange(range.from, range.to, urlParamsQuery.level).then((count: number): Promise<tLog[]> => {
+            return store.countInRange(range.from, range.to, urlParamsQuery.level).then((count: number): Promise<LogAttributes[]> => {
 
                 if (count > limit) {
                     throw new RangeError(count + " matching records exceed the effective limit of " + limit + ". Narrow the range or raise \"limit\".");
                 }
 
-                return Log.findInRange(range.from, range.to, urlParamsQuery.level, limit);
+                return store.findInRange(range.from, range.to, urlParamsQuery.level, limit);
 
             });
 
-        }).then((logs: tLog[]): operations["getLogs"]["responses"]["200"]["content"]["text/plain"] => {
+        }).then((logs: LogAttributes[]): operations["getLogs"]["responses"]["200"]["content"]["text/plain"] => {
 
             return logs.map(formatLogLine).join("\n");
 
@@ -720,13 +753,15 @@ export default class MediatorCore extends Mediator<iEventsMinimal & {
 
     public deleteLogs (url: iUrlAllowedParameters): Promise<void> {
 
+        const container: ContainerPattern = this._getContainer();
+
         return _getCaller(url).then((caller: FullAuthPublic): Promise<number> => {
 
             assertAdmin(caller);
 
             const range: iLogsRange = parseLogsRange(url.query);
 
-            return Log.destroyInRange(range.from, range.to);
+            return _logsStore(container).destroyInRange(range.from, range.to);
 
         }).then((): void => {
             // logs purged
@@ -736,12 +771,14 @@ export default class MediatorCore extends Mediator<iEventsMinimal & {
 
     public getLogsLimits (): Promise<operations["getLogsLimits"]["responses"]["200"]["content"]["application/json"]> {
 
+        const container: ContainerPattern = this._getContainer();
+
         return Promise.resolve().then((): Promise<{
             "oldest": string;
             "newest": string;
         }> => {
 
-            return Log.getLogsLimits().then((limits: { "oldest": Date; "newest": Date }): { "oldest": string; "newest": string } => {
+            return _logsStore(container).getLogsLimits().then((limits: { "oldest": Date; "newest": Date }): { "oldest": string; "newest": string } => {
 
                 return {
                     "oldest": limits.oldest.toISOString(),
