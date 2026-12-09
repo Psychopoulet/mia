@@ -1,15 +1,12 @@
 // deps
 
-    // natives
-    import { join } from "node:path";
-
     // externals
     import winston from "winston";
-    import DailyRotateFile from "winston-daily-rotate-file";
     import Transport from "winston-transport";
 
     // locals
     import LogsTransportConsole from "../../connectors/logs/Console";
+    import LogsTransportFiles from "../../connectors/logs/Files";
     import Log from "../models/Log";
     import { mountRedisLogs, openRedisLogs } from "./redisLogs";
 
@@ -98,20 +95,7 @@ export default function generateLogger (container: ContainerPattern): Promise<vo
 
     if (_on(conf, "logs.file.enable")) {
 
-        transports.push(new DailyRotateFile({
-            "level": logLevel,
-            "dirname": logsDirectory,
-            "filename": "%DATE%.log",
-            "datePattern": "YYYY-MM-DD",
-            "maxFiles": "10d",
-            "auditFile": join(logsDirectory, ".audit.json"),
-            "format": winston.format.combine(
-                winston.format.timestamp({
-                    "format": TIMESTAMP_FORMAT
-                }),
-                winston.format.json()
-            )
-        }));
+        transports.push(new LogsTransportFiles(logLevel, logsDirectory));
 
     }
 
