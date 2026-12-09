@@ -9,6 +9,7 @@
     import Transport from "winston-transport";
 
     // locals
+    import TransportConsole from "../../connectors/logs/Console";
     import Log from "../models/Log";
     import { mountRedisLogs, openRedisLogs } from "./redisLogs";
 
@@ -131,20 +132,7 @@ export default function generateLogger (container: ContainerPattern): Promise<vo
 
     if (_on(conf, "logs.console.enable")) {
 
-        transports.push(new winston.transports.Console({
-            "level": logLevel,
-            "format": winston.format.combine(
-                winston.format.timestamp({
-                    "format": TIMESTAMP_FORMAT
-                }),
-                winston.format.colorize({
-                    "level": true
-                }),
-                winston.format.printf(({ level, message, timestamp }): string => {
-                    return String(timestamp) + " " + String(level) + ": " + String(message);
-                })
-            )
-        }));
+        transports.push(new TransportConsole(logLevel));
 
     }
 
