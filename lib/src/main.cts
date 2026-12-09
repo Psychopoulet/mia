@@ -15,6 +15,7 @@
     import generateConf from "./tools/init/generateConf";
     import generateDatabase from "./tools/init/generateDatabase";
     import generateLogger from "./tools/init/generateLogger";
+    import { closeRedisLogs } from "./tools/init/redisLogs";
     import managePlugins from "./tools/init/managePlugins";
     import generateServer from "./tools/init/generateServer";
     import generateSystray from "./tools/init/generateSystray";
@@ -75,7 +76,7 @@ export default function startApplication (): Promise<void> {
 
     // generate advanced logger
 
-    }).then((): void => {
+    }).then((): Promise<void> => {
 
         return generateLogger(container);
 
@@ -131,6 +132,7 @@ export default function startApplication (): Promise<void> {
 
             }).then((): void => {
 
+                closeRedisLogs(container);
                 process.exit(0);
 
             }).catch((err: Error): void => {
