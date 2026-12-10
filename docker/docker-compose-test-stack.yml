@@ -1,4 +1,4 @@
-name: mia-stack-test
+name: mia-test-stack
 
 services:
 
@@ -30,7 +30,7 @@ services:
     environment:
       port: "8000"
       debug: "true"
-      auth-access-token: "stack-test-token"
+      auth-access-token: "test-stack-token"
       database-uri: "postgres://mia:mia@postgres:5432/mia"
       logs.file.enable: "true"
       logs.sql.enable: "true"
