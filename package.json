@@ -45,12 +45,10 @@
     "start": "bun --conditions=require lib/src/main.cts",
 
     "docker-start": "docker image build --rm -f docker/Dockerfile -t image-mia . && docker container run -dti -p 8000:8000 --restart on-failure --name container-mia image-mia",
-    "docker-stop": "docker container stop container-mia",
-    "docker-delete": "docker container remove -f container-mia && docker image remove -f image-mia",
+    "docker-stop": "docker container stop container-mia && docker container remove -f container-mia && docker image remove -f image-mia",
 
     "docker-test-stack-start": "docker compose -f docker/docker-compose-test-stack.yml up -d --build --wait --wait-timeout 300",
-    "docker-test-stack-stop": "docker compose -f docker/docker-compose-test-stack.yml stop",
-    "docker-test-stack-delete": "docker compose -f docker/docker-compose-test-stack.yml down -v --rmi local"
+    "docker-test-stack-stop": "docker compose -f docker/docker-compose-test-stack.yml stop && docker compose -f docker/docker-compose-test-stack.yml down -v --rmi local"
 
   },
 
