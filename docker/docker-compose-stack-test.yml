@@ -1,0 +1,59 @@
+name: mia-stack-test
+
+services:
+
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: mia
+      POSTGRES_PASSWORD: mia
+      POSTGRES_DB: mia
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mia -d mia"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--requirepass", "mia"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "--no-auth-warning", "-a", "mia", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mia:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    environment:
+      port: "8000"
+      debug: "true"
+      auth-access-token: "stack-test-token"
+      database-uri: "postgres://mia:mia@postgres:5432/mia"
+      logs.file.enable: "true"
+      logs.sql.enable: "true"
+      logs.console.enable: "true"
+      logs.redis.enable: "true"
+      logs.redis.host: "redis"
+      logs.redis.port: "6379"
+      logs.redis.username: "default"
+      logs.redis.password: "mia"
+      logs.redis.db: "0"
+      logs.redis.tls: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  nginx:
+    image: nginx:alpine
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "8080:80"
+    depends_on:
+      mia:
+        condition: service_healthy
