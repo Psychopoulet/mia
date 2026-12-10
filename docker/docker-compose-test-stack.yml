@@ -2,6 +2,21 @@ name: mia-test-stack
 
 services:
 
+  certs:
+    image: alpine/openssl
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        cd /certs
+        openssl req -x509 -newkey rsa:2048 -nodes -days 365 -subj "/CN=mia-test-stack-ca" -keyout ca.key -out ca.crt
+        openssl req -newkey rsa:2048 -nodes -subj "/CN=redis" -keyout server.key -out server.csr
+        printf "subjectAltName=DNS:redis,DNS:localhost,IP:127.0.0.1\n" > san.ext
+        openssl x509 -req -days 365 -in server.csr -CA ca.crt -CAkey ca.key -CAcreateserial -extfile san.ext -out server.crt
+        chmod 644 server.key
+    volumes:
+      - certs:/certs
+
   postgres:
     image: postgres:18-alpine
     environment:
@@ -16,12 +31,32 @@ services:
 
   redis:
     image: redis:8-alpine
-    command: ["redis-server", "--requirepass", "mia"]
+    command:
+      - redis-server
+      - --requirepass
+      - mia
+      - --port
+      - "0"
+      - --tls-port
+      - "6379"
+      - --tls-cert-file
+      - /certs/server.crt
+      - --tls-key-file
+      - /certs/server.key
+      - --tls-ca-cert-file
+      - /certs/ca.crt
+      - --tls-auth-clients
+      - "no"
+    volumes:
+      - certs:/certs:ro
     healthcheck:
-      test: ["CMD", "redis-cli", "--no-auth-warning", "-a", "mia", "ping"]
+      test: ["CMD", "redis-cli", "--tls", "--cacert", "/certs/ca.crt", "--no-auth-warning", "-a", "mia", "ping"]
       interval: 5s
       timeout: 5s
       retries: 10
+    depends_on:
+      certs:
+        condition: service_completed_successfully
 
   mia:
     build:
@@ -41,7 +76,10 @@ services:
       logs.redis.username: "default"
       logs.redis.password: "mia"
       logs.redis.db: "0"
-      logs.redis.tls: "false"
+      logs.redis.tls: "true"
+      NODE_EXTRA_CA_CERTS: "/certs/ca.crt"
+    volumes:
+      - certs:/certs:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -52,8 +90,12 @@ services:
     image: nginx:alpine
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - certs:/certs:ro
     ports:
-      - "8080:80"
+      - "8443:443"
     depends_on:
       mia:
         condition: service_healthy
+
+volumes:
+  certs:
