@@ -64,12 +64,13 @@ services:
       dockerfile: docker/Dockerfile
     environment:
       port: "8000"
-      debug: "true"
+      debug: "false"
+      tray-enable: "false"
       auth-access-token: "test-stack-token"
       database-uri: "postgres://mia:mia@postgres:5432/mia"
       logs.file.enable: "true"
       logs.sql.enable: "true"
-      logs.console.enable: "true"
+      logs.console.enable: "false"
       logs.redis.enable: "true"
       logs.redis.host: "redis"
       logs.redis.port: "6379"
