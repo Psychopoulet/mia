@@ -286,6 +286,21 @@ describe("redis log boot", () => {
 
     });
 
+    it("should store readable logs in Redis when SQL logs are off", async () => {
+
+        const container = await _open(join(root, "redis-only"));
+
+        container.get("conf").set("logs.sql.enable", false);
+        container.get("conf").set("logs.redis.enable", true);
+        container.get("conf").set("logs.redis.host", "");
+        await generateLogger(container);
+        strictEqual(_has(container, "LogsTransportRedis"), true);
+        strictEqual(_has(container, "LogsSequelizeTransport"), false);
+        strictEqual(container.get("db-logs-type"), "redis");
+        await closeLogs();
+
+    });
+
     it("should still create the admin user when SQL logs are off", async () => {
 
         const container = await _open(join(root, "admin"));
