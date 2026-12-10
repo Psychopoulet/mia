@@ -1,13 +1,10 @@
 {
-
   "name": "mia-core",
   "version": "2.4.0",
   "description": "MIA - easy IOT.",
-
   "type": "commonjs",
   "typings": "./lib/src/main.cts",
   "main": "./lib/src/main.cts",
-
   "exports": {
     ".": {
       "require": {
@@ -16,35 +13,26 @@
       }
     }
   },
-
   "scripts": {
-
     "install-prod": "bun install --production && bun audit fix --production",
     "install-dev": "bun install && bun audit fix && bunx husky",
-
     "transpile-openapi-back": "bunx openapi-typescript ./lib/data/Descriptor.json -o ./lib/src/Descriptor.ts",
     "transpile-openapi-front": "bunx openapi-typescript ./lib/data/Descriptor.json -o ./public/src/Descriptor.ts",
     "transpile-openapi": "bun run transpile-openapi-back && bun run transpile-openapi-front",
-
     "lint-back": "bun run transpile-openapi-back && bunx eslint --config .eslintrc-back.js --ext .ts,.cts,.mts \"./lib/src/**/*\"",
     "lint-front": "bun run transpile-openapi-front && bunx eslint --config .eslintrc-front.js --ext .tsx,.ts \"./public/src/**/*\"",
     "lint-tests": "bunx eslint --config .eslintrc-tests.js --ext .js \"./test/**/*\"",
     "lint": "bun run lint-back && bun run lint-front && bun run lint-tests",
-
     "clean-front": "bunx rimraf ./public/dist",
     "clean": "bun run clean-front",
-
     "build-back": "bun run transpile-openapi-back && bunx tsc --project ./tsconfig.json",
     "build-front": "bun run clean-front && bun run transpile-openapi-front && bun build ./public/src/index.tsx --outdir ./public/dist --entry-naming bundle.min.js --target browser --format iife --minify --sourcemap=external --jsx-runtime classic --tsconfig-override ./tsconfig-front.json --production && bun build ./public/menu-src/index.tsx --outdir ./public/dist --entry-naming menu.min.js --target browser --format iife --minify --sourcemap=external --jsx-runtime classic --tsconfig-override ./tsconfig-menu.json --define process.env.NODE_ENV='\"development\"'",
     "build": "bun run build-back && bun run build-front",
-
     "check-node-engine": "bunx check-node-engine",
     "check-requires": "bunx used-deps-analyzer ./package.json ./lib/src --no-dev  --misscalled \"{ \\\"module\\\": \\\"@types/express\\\", \\\"call\\\": \\\"express\\\" }\"",
     "check-updates": "bunx check-version-modules --no-fail-at-major --fail-at-minor --fail-at-patch",
     "unit-tests": "bun test --conditions=require --coverage --coverage-reporter=text --coverage-reporter=lcov",
-
     "tests": "bun run lint && bun run check-node-engine && bun run check-requires && bun run check-updates && bun run build && bun run unit-tests"
-
   },
   "files": [
     "lib/src",
@@ -57,13 +45,12 @@
     "node": ">=24.24.0",
     "bun": ">=1.4.5"
   },
-
   "dependencies": {
     "node-pluginsmanager-plugin": "7.4.7"
   },
   "devDependencies": {
     "@types/express": "5.0.6",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@types/socket.io": "3.0.2",
@@ -84,11 +71,15 @@
     "typescript": "6.0.3",
     "used-deps-analyzer": "0.4.2"
   },
-
+  "overrides": {
+    "glob": "15.0.3",
+    "minimatch": "11.0.12",
+    "uuid": "14.0.3",
+    "ws": "8.23.2"
+  },
   "author": "Sébastien VIDAL",
   "contributors": [],
   "license": "ISC",
-
   "homepage": "https://github.com/Psychopoulet/mia#readme",
   "repository": {
     "type": "git",
@@ -97,5 +88,4 @@
   "bugs": {
     "url": "https://github.com/Psychopoulet/mia/issues"
   }
-
 }

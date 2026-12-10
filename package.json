@@ -19,8 +19,8 @@
 
   "scripts": {
 
-    "install-prod": "bun install --production && bun audit fix --production",
-    "install-dev": "bun install && bun audit fix && bunx husky",
+    "install-prod": "bun install --production && bun audit fix --production && bun run --cwd ./plugins/mia-core install-prod",
+    "install-dev": "bun install && bun audit fix && bunx husky && bun run --cwd ./plugins/mia-core install-dev",
 
     "lint-back": "bunx eslint --config .eslintrc-back.js --ext .ts,.cts,.mts \"./lib/src/**/*\" && bun run --cwd ./plugins/mia-core lint-back",
     "lint-front": "echo 'Frontend lint not implemented (see mia-core plugin).' && bun run --cwd ./plugins/mia-core lint-front",
@@ -88,7 +88,7 @@
     "@types/cors": "2.8.19",
     "@types/express": "5.0.6",
     "@types/jsonwebtoken": "9.0.10",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@types/pg": "8.23.1",
     "@types/ws": "8.18.2",
     "check-node-engine": "1.2.2",
