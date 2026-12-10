@@ -44,7 +44,7 @@
 
     "start": "bun --conditions=require lib/src/main.cts",
 
-    "docker-start": "docker image build --rm -t image-mia . && docker container run -dti -p 8000:8000 --restart on-failure --name container-mia image-mia",
+    "docker-start": "docker image build --rm -f docker/Dockerfile -t image-mia . && docker container run -dti -p 8000:8000 --restart on-failure --name container-mia image-mia",
     "docker-stop": "docker container stop container-mia && docker container remove -f container-mia && docker image remove -f image-mia"
 
   },
