@@ -11,3 +11,7 @@
 [![Bugs](https://sonarcloud.io/api/project_badges/measure?project=Psychopoulet_mia&metric=bugs)](https://sonarcloud.io/summary/new_code?id=Psychopoulet_mia)
 
 [![Known Vulnerabilities](https://snyk.io/test/github/Psychopoulet/mia/badge.svg)](https://snyk.io/test/github/Psychopoulet/mia)
+
+## Configuration
+
+Available options are listed in [OPTIONS.md](OPTIONS.md).
