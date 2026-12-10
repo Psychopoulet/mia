@@ -129,9 +129,12 @@ export default function startApplication (): Promise<void> {
 
                 return Promise.resolve();
 
+            }).then((): Promise<void> => {
+
+                return closeLogs();
+
             }).then((): void => {
 
-                closeLogs(container);
                 process.exit(0);
 
             }).catch((err: Error): void => {

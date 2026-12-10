@@ -3,12 +3,6 @@
     // externals
     import winston from "winston";
 
-    // locals
-    import LogsTransportConsole from "../../connectors/logs/Console";
-    import LogsTransportFiles from "../../connectors/logs/Files";
-    import LogsTransportRedis from "../../connectors/logs/Redis";
-    import LogsSequelizeTransport from "../../connectors/logs/Sequelize";
-
 // types & interfaces
 
     // externals
@@ -27,6 +21,11 @@
         "debug": (content: string) => void
     }
 
+    interface TransportsWithActions {
+        "open": () => Promise<void>,
+        "close": () => Promise<void>
+    }
+
 // private
 
     function _on (conf: ConfManager, key: string): boolean {
@@ -35,17 +34,20 @@
 
     }
 
+    const _transportsWithActions: TransportsWithActions[] = [];
+
 // module
 
-export default function generateLogger (container: ContainerPattern): Promise<void> {
+export default async function generateLogger (container: ContainerPattern): Promise<void> {
 
     const conf: ConfManager = container.get<ConfManager>("conf");
     const logLevel: string = conf.get<boolean>("debug") ? "debug" : "info";
     const logsDirectory: string = container.get<string>("logs-directory");
     const transports: Transport[] = [];
-    let transportRedis: LogsTransportRedis | null = null;
 
     if (_on(conf, "logs.file.enable")) {
+
+        const LogsTransportFiles = (await import("../../connectors/logs/Files")).default;
 
         transports.push(new LogsTransportFiles(logLevel, logsDirectory));
 
@@ -53,18 +55,33 @@ export default function generateLogger (container: ContainerPattern): Promise<vo
 
     if (_on(conf, "logs.sql.enable")) {
 
+        const LogsSequelizeTransport = (await import("../../connectors/logs/Sequelize")).default;
+
         transports.push(new LogsSequelizeTransport(logLevel, container));
 
     }
 
     if (_on(conf, "logs.redis.enable")) {
 
-        transportRedis = new LogsTransportRedis(logLevel, container);
+        const LogsTransportRedis = (await import("../../connectors/logs/Redis")).default;
+
+        const transportRedis = new LogsTransportRedis(logLevel, container);
+
+        _transportsWithActions.push({
+            "open": transportRedis.open.bind(transportRedis),
+            "close": () => {
+                transportRedis.close.bind(transportRedis);
+                return Promise.resolve(); // only needed to satisfy the interface
+            }
+        });
+
         transports.push(transportRedis);
 
     }
 
     if (_on(conf, "logs.console.enable")) {
+
+        const LogsTransportConsole = (await import("../../connectors/logs/Console")).default;
 
         transports.push(new LogsTransportConsole(logLevel));
 
@@ -121,14 +138,20 @@ export default function generateLogger (container: ContainerPattern): Promise<vo
         container.set("db-logs-type", "redis");
     }
 
-    return null === transportRedis ? Promise.resolve() : transportRedis.open();
+    return Promise.all(_transportsWithActions.map((transport: TransportsWithActions) => {
+        return transport.open();
+    })).then(() => {
+        return undefined; // only needed to satisfy the interface
+    });
 
 }
 
-export function closeLogs (container: ContainerPattern): void {
+export function closeLogs (): Promise<void> {
 
-    if (container.has("redis-logs")) {
-        container.get<LogsTransportRedis>("redis-logs").close();
-    }
+    return Promise.all(_transportsWithActions.map((transport: TransportsWithActions) => {
+        return transport.close();
+    })).then(() => {
+        return undefined; // only needed to satisfy the interface
+    });
 
 }
