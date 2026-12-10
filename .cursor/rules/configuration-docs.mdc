@@ -1,0 +1,26 @@
+---
+description: Keep OPTIONS.md in sync when ConfManager tags change
+globs: lib/src/tools/init/generateConf.ts
+alwaysApply: false
+---
+
+# Configuration documentation
+
+A change to a ConfManager tag in `lib/src/tools/init/generateConf.ts` updates the matching row in `OPTIONS.md` in the same change.
+
+Update the row when `.skeleton`, `.limit`, `.document`, or a fixed `.set` default changes. Tag is the skeleton key. Type is the skeleton type, with the `.limit` values in parentheses when that call exists. Documentation is the `.document` text. Default is the fixed `confManager.set` value, or `debug` when the set value is the debug flag. Leave Default empty when the tag has no fixed default.
+
+Skip the container key `conf`.
+
+```ts
+// ❌ BAD — tag added, OPTIONS.md left unchanged
+confManager
+    .skeleton("port", "integer")
+    .document("port", "The application's port");
+
+// ✅ GOOD — the OPTIONS.md row matches the tag, type, documentation, and default
+confManager
+    .skeleton("port", "integer")
+    .document("port", "The application's port");
+// | port | integer | The application's port | 8000 |
+```
