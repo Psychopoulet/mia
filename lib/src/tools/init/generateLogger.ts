@@ -45,6 +45,8 @@ export default async function generateLogger (container: ContainerPattern): Prom
     const logsDirectory: string = container.get<string>("logs-directory");
     const transports: Transport[] = [];
 
+    const transportsWithActions: TransportsWithActions[] = []; // only allow close operations to be performed on opened transports
+
     if (_on(conf, "logs.file.enable")) {
 
         const LogsTransportFiles = (await import("../../connectors/logs/Files")).default;
@@ -67,11 +69,13 @@ export default async function generateLogger (container: ContainerPattern): Prom
 
         const transportRedis = new LogsTransportRedis(logLevel, container);
 
-        _transportsWithActions.push({
-            "open": transportRedis.open.bind(transportRedis),
-            "close": () => {
-                transportRedis.close.bind(transportRedis);
-                return Promise.resolve(); // only needed to satisfy the interface
+        transportsWithActions.push({
+            "open": (): Promise<void> => {
+                return transportRedis.open();
+            },
+            "close": (): Promise<void> => {
+                transportRedis.close();
+                return Promise.resolve();
             }
         });
 
@@ -138,20 +142,28 @@ export default async function generateLogger (container: ContainerPattern): Prom
         container.set("db-logs-type", "redis");
     }
 
-    return Promise.all(_transportsWithActions.map((transport: TransportsWithActions) => {
+    return Promise.all(transportsWithActions.map((transport: TransportsWithActions): Promise<void> => {
         return transport.open();
-    })).then(() => {
-        return undefined; // only needed to satisfy the interface
+    })).then((): void => {
+
+        _transportsWithActions.length = 0;
+
+        transportsWithActions.forEach((transport: TransportsWithActions): void => {
+            _transportsWithActions.push(transport);
+        });
+
     });
 
 }
 
 export function closeLogs (): Promise<void> {
 
-    return Promise.all(_transportsWithActions.map((transport: TransportsWithActions) => {
+    return Promise.all(_transportsWithActions.map((transport: TransportsWithActions): Promise<void> => {
         return transport.close();
-    })).then(() => {
-        return undefined; // only needed to satisfy the interface
+    })).then((): void => {
+
+        _transportsWithActions.length = 0;
+
     });
 
 }
