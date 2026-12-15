@@ -14,8 +14,8 @@
         "jsonwebtoken": "9.0.3",
         "node-confmanager": "1.15.2",
         "node-containerpattern": "1.12.2",
-        "node-pluginsmanager": "3.8.5",
-        "node-pluginsmanager-plugin": "7.4.7",
+        "node-pluginsmanager": "3.9.0",
+        "node-pluginsmanager-plugin": "7.5.0",
         "pg": "8.23.1",
         "sequelize": "6.37.8",
         "systray2": "2.1.4",
@@ -44,8 +44,8 @@
     },
   },
   "overrides": {
-    "glob": "15.0.3",
-    "minimatch": "11.0.12",
+    "glob": "15.0.5",
+    "minimatch": "11.0.13",
     "uuid": "14.0.3",
   },
   "packages": {
@@ -651,7 +651,7 @@
 
     "mime-types": ["mime-types@3.0.2", "", { "dependencies": { "mime-db": "^1.54.0" } }, "sha512-Lbgzdk0h4juoQ9fCKXW4by0UJqj+nOOrI9MJ1sSj4nI8aI2eo1qmvQEie4VD1glsS250n15LsWsYtCugiStS5A=="],
 
-    "minimatch": ["minimatch@11.0.12", "", { "dependencies": { "@isaacs/nonrecursive-glob-match": "^1.1.0", "brace-expansion": "^5.0.12" } }, "sha512-dGyog28vhmnAFXZovYZ1g2HRZoWBXiVSkNSttBGkPU/1u33JN7ZX/iY+xsXbrDcTkkFfeG9kLrJ89IuHZvoxRg=="],
+    "minimatch": ["minimatch@11.0.13", "", { "dependencies": { "@isaacs/nonrecursive-glob-match": "^1.1.0", "brace-expansion": "^5.0.12" } }, "sha512-TWcAlkmh2ownNpGJH476QHAIPg4OOf/tp1RsGS6xsvdc9xmrhRvImOZamqTrcW6z22e/DAuMnGwGPS0loIE88w=="],
 
     "moment": ["moment@2.31.0", "", {}, "sha512-0acOTfMiWOheYS4eoWb80yYMb/JLvVv9SHbs2PehaDzfUG0Bw855SKyk0IKTnPGa5+U2bmi3W68l1+sGLX/pvw=="],
 
@@ -669,9 +669,9 @@
 
     "node-exports-info": ["node-exports-info@1.6.2", "", { "dependencies": { "array.prototype.flatmap": "^1.3.3", "es-errors": "^1.3.0", "object.entries": "^1.1.9", "semver": "^6.3.1" } }, "sha512-kXs9Go0cah0qHVV2v389IXQLdLCeE1xfFtjOAF+iobu0OIoG1pje8At2vMHyaPMiPMnG/LWP50twML21eMcAag=="],
 
-    "node-pluginsmanager": ["node-pluginsmanager@3.8.5", "", { "dependencies": { "check-node-engine": "1.2.2", "check-version-modules": "2.5.3", "semver": "7.8.6" } }, "sha512-Il92Scqli2OgA6nV4pCjpLxNyAXZ1sqJNaQqMIgF7bk7hTpSS5ntAa14DBL4x/ABtrSL+0xXqEQRs4rO1EsrtA=="],
+    "node-pluginsmanager": ["node-pluginsmanager@3.9.0", "", { "dependencies": { "check-node-engine": "1.2.2", "check-version-modules": "2.6.0", "semver": "7.8.6" } }, "sha512-Z7FLwMbx+3rr0W/Z6H+3KhsXlVX0p5GqsEgnuj1aeAJZUQQZkXzZ9HTozCPeNZ7iIKq2QFfGBTmcuPE0mdieHw=="],
 
-    "node-pluginsmanager-plugin": ["node-pluginsmanager-plugin@7.4.7", "", { "dependencies": { "@apidevtools/swagger-parser": "13.1.0", "express-openapi-validate": "0.6.1", "uniqid": "5.4.0" } }, "sha512-xfZ/5y1SAwOqtNEXmerhFUfzZa0DTTn3FwZEayyW9OaeJlcybfrIVwTPl62xJajGywMaeTU/C5bY390IA36huw=="],
+    "node-pluginsmanager-plugin": ["node-pluginsmanager-plugin@7.5.0", "", { "dependencies": { "@apidevtools/swagger-parser": "13.1.0", "express-openapi-validate": "0.6.1", "uniqid": "5.4.0" } }, "sha512-dUomRcjgsEXQ1Wt9cKYk3pKf1c1HJVP2HPXQQbnYNAecvcvIbjqrZtylwgLxOp+VHo55WDQ/pkxD9E99iUJ5rg=="],
 
     "node-releases": ["node-releases@2.0.63", "", {}, "sha512-6li2QanLsAXpIH2R6j77MzRyvOyrvdTqlKtO4CgBdHGNvN99ZZfyxszHc5o5+IZBWD5u6Hzwg83JoGXmqZNG9Q=="],
 
@@ -1000,8 +1000,6 @@
     "logform/@colors/colors": ["@colors/colors@1.6.0", "", {}, "sha512-Ir+AOibqzrIsL6ajt3Rz3LskB7OiMVHqltZmspbW/TJuTVuyOMirVqAkjfY6JISiLHgyNqicAC8AyHHGzNd/dA=="],
 
     "node-exports-info/semver": ["semver@6.3.2", "", { "bin": "bin/semver.js" }, "sha512-GYrCADwpu6yV5OAvchkQ27Z5wwMxWAEMg5NNWjyHh/5DboFFqbdbvYNIvZouQpxXyeMPoTOh0vdPYKlf0ZswdQ=="],
-
-    "node-pluginsmanager/check-version-modules": ["check-version-modules@2.5.3", "", { "dependencies": { "semver": "7.8.6" }, "optionalDependencies": { "colors": "1.4.0" }, "bin": { "check-version-modules": "bin/cmd.js" } }, "sha512-q/zis5vbtA0erndTtunecEAcx/FTHi/prJYxVfikTz6MhMl0PSKVOt7iMRPEPDZFFkKkcZOpR0EeQ5r3i3tfsA=="],
 
     "qified/hookified": ["hookified@2.2.0", "", {}, "sha512-p/LgFzRN5FeoD3DLS6bkUapeye6E4SI6yJs6KetENd18S+FBthqYq2amJUWpt5z0EQwwHemidjY5OqJGEKm5uA=="],
 
