@@ -72,8 +72,8 @@
     "jsonwebtoken": "9.0.3",
     "node-confmanager": "1.15.2",
     "node-containerpattern": "1.12.2",
-    "node-pluginsmanager": "3.8.5",
-    "node-pluginsmanager-plugin": "7.4.7",
+    "node-pluginsmanager": "3.9.0",
+    "node-pluginsmanager-plugin": "7.5.0",
     "pg": "8.23.1",
     "sequelize": "6.37.8",
     "systray2": "2.1.4",
@@ -100,8 +100,8 @@
     "used-deps-analyzer": "0.4.2"
   },
   "overrides": {
-    "glob": "15.0.3",
-    "minimatch": "11.0.12",
+    "glob": "15.0.5",
+    "minimatch": "11.0.13",
     "uuid": "14.0.3"
   },
 
