@@ -108,10 +108,11 @@ services:
     volumes:
       - elasticsearch:/usr/share/elasticsearch/data
     healthcheck:
-      test: ["CMD", "curl", "http://localhost:9200/_cluster/health"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
+      test: ["CMD-SHELL", "curl --silent --fail 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s'"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 20s
 
 volumes:
   certs:
