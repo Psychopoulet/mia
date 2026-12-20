@@ -1,0 +1,23 @@
+---
+description: Keep each COURS-*.md and its PLAN-*.md in sync when an exercise is ticked or a plan step changes
+globs: .cursor/plans/COURS-*.md,.cursor/plans/PLAN-*.md
+alwaysApply: false
+---
+
+# Course and plan stay linked
+
+Each `.cursor/plans/COURS-<name>.md` teaches `.cursor/plans/PLAN-<name>.md`. Each exercise heading in the course carries the same id as a plan step (`A1`, `C`, `G`, `J5`, ...).
+
+Ticking or unticking an id changes it in both files in the same change. A lettered section is ticked in both files once every exercise under it is ticked.
+
+A change to a plan step's spec updates the matching exercise and its solution in the course in the same change.
+
+```md
+<!-- ❌ BAD — ticked in the course only -->
+COURS: ### [x] A1 — Service mono-nœud
+PLAN:  ### [ ] A1 — Service mono-nœud
+
+<!-- ✅ GOOD — same id ticked in both files -->
+COURS: ### [x] A1 — Service mono-nœud
+PLAN:  ### [x] A1 — Service mono-nœud
+```
