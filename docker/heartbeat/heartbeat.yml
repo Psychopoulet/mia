@@ -1,0 +1,9 @@
+heartbeat.monitors:
+  - type: http
+    id: mia
+    name: mia
+    urls: ["http://mia:8000/"]
+    schedule: "@every 10s"
+
+output.elasticsearch:
+  hosts: ["http://elasticsearch:9200"]
