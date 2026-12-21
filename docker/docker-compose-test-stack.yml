@@ -137,6 +137,21 @@ services:
       elasticsearch:
         condition: service_healthy
 
+  kibana:
+    image: kibana:9.5.7
+    environment:
+      ELASTICSEARCH_HOSTS: "http://elasticsearch:9200"
+      SERVER_PUBLICBASEURL: "https://monitoring.mia.localhost:8000"
+      XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY: "mia-test-stack-not-a-secret-0001"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:5601/api/status"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+
 volumes:
   certs:
   elasticsearch:
