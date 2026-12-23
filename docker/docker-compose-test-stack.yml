@@ -177,6 +177,21 @@ services:
       elasticsearch:
         condition: service_healthy
 
+  logstash:
+    image: logstash:9.5.7
+    environment:
+      LS_JAVA_OPTS: "-Xms256m -Xmx256m"
+    volumes:
+      - ./logstash/pipeline:/usr/share/logstash/pipeline:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9600/"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+
 volumes:
   certs:
   elasticsearch:
