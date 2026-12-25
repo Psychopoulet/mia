@@ -54,7 +54,7 @@ services:
         fi
         openssl req -x509 -newkey rsa:2048 -nodes -days 365 -subj "/CN=mia-test-stack-ca" -keyout ca.key -out ca.crt
         openssl req -newkey rsa:2048 -nodes -subj "/CN=redis" -keyout server.key -out server.csr
-        printf "subjectAltName=DNS:redis,DNS:localhost,DNS:mia.localhost,DNS:monitoring.mia.localhost,IP:127.0.0.1\n" > san.ext
+        printf "subjectAltName=DNS:redis,DNS:localhost,DNS:monitoring.localhost,IP:127.0.0.1\n" > san.ext
         openssl x509 -req -days 365 -in server.csr -CA ca.crt -CAkey ca.key -CAcreateserial -extfile san.ext -out server.crt
         chmod 644 server.key
     volumes:
@@ -68,7 +68,7 @@ services:
     ports:
       - "8000:8000"
     healthcheck:
-      test: ["CMD-SHELL", "curl -kfsS https://127.0.0.1:8000/ -H 'Host: mia.localhost'"]
+      test: ["CMD-SHELL", "curl -kfsS https://127.0.0.1:8000/ -H 'Host: localhost'"]
       interval: 10s
       timeout: 10s
       retries: 30
@@ -181,7 +181,7 @@ services:
     image: kibana:9.5.7
     environment:
       ELASTICSEARCH_HOSTS: "http://elasticsearch:9200"
-      SERVER_PUBLICBASEURL: "https://monitoring.mia.localhost:8000"
+      SERVER_PUBLICBASEURL: "https://monitoring.localhost:8000"
       XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY: "mia-test-stack-not-a-secret-0001"
       STATUS_ALLOWANONYMOUS: "true"
     healthcheck:
