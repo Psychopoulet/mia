@@ -1,5 +1,10 @@
 name: mia-test-stack
 
+volumes:
+  certs:
+  elasticsearch:
+  kafka:
+
 services:
 
   # app
@@ -14,8 +19,8 @@ services:
       tray-enable: "false"
       auth-access-token: "test-stack-token"
       database-uri: "postgres://mia:mia@postgres:5432/mia"
-      logs.file.enable: "true"
-      logs.sql.enable: "true"
+      logs.file.enable: "false"
+      logs.sql.enable: "false"
       logs.console.enable: "false"
       logs.redis.enable: "true"
       logs.redis.host: "redis"
@@ -106,6 +111,29 @@ services:
     depends_on:
       certs:
         condition: service_completed_successfully
+
+  kafka:
+    image: apache/kafka:4.1.0
+    environment:
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: "broker,controller"
+      KAFKA_LISTENERS: "PLAINTEXT://:9092,CONTROLLER://:9093"
+      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka:9092"
+      KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT"
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:9093"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+      KAFKA_LOG_DIRS: "/var/lib/kafka/data"
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx256m"
+    volumes:
+      - kafka:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server kafka:9092 > /dev/null"]
+      interval: 10s
+      timeout: 20s
+      retries: 20
 
   # observability
 
@@ -206,7 +234,3 @@ services:
     depends_on:
       logstash:
         condition: service_healthy
-
-volumes:
-  certs:
-  elasticsearch:
