@@ -37,6 +37,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      kafka:
+        condition: service_healthy
 
   # services
 
@@ -65,6 +67,11 @@ services:
       - certs:/certs:ro
     ports:
       - "8000:8000"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -kfsS https://127.0.0.1:8000/ -H 'Host: mia.localhost'"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
     depends_on:
       mia:
         condition: service_healthy
@@ -189,10 +196,15 @@ services:
   metricbeat:
     image: elastic/metricbeat:9.5.7
     user: root
-    command: ["-e", "--strict.perms=false"]
+    command: ["-e", "--strict.perms=false", "-E", "http.enabled=true"]
     volumes:
       - ./metricbeat/metricbeat.yml:/usr/share/metricbeat/metricbeat.yml:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:5066/"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
     depends_on:
       elasticsearch:
         condition: service_healthy
@@ -201,9 +213,14 @@ services:
 
   heartbeat:
     image: elastic/heartbeat:9.5.7
-    command: ["-e", "--strict.perms=false"]
+    command: ["-e", "--strict.perms=false", "-E", "http.enabled=true"]
     volumes:
       - ./heartbeat/heartbeat.yml:/usr/share/heartbeat/heartbeat.yml:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:5066/"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
     depends_on:
       elasticsearch:
         condition: service_healthy
@@ -226,11 +243,16 @@ services:
   filebeat:
     image: elastic/filebeat:9.5.7
     user: root
-    command: ["-e", "--strict.perms=false"]
+    command: ["-e", "--strict.perms=false", "-E", "http.enabled=true"]
     volumes:
       - ./filebeat/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - /var/lib/docker/containers:/var/lib/docker/containers:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:5066/"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
     depends_on:
       logstash:
         condition: service_healthy
