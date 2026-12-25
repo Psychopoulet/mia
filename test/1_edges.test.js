@@ -150,6 +150,22 @@ describe("host edges", () => {
         strictEqual(container.get("conf").get("port"), 8000);
         strictEqual(container.get("conf").get("debug"), false);
         strictEqual(0 < String(container.get("conf").get("auth-access-token")).length, true);
+        strictEqual(container.get("conf").get("events.websocket.enable"), true);
+        strictEqual(container.get("conf").get("events.kafka.enable"), false);
+
+    });
+
+    it("should load event transport flags from the env file", async () => {
+
+        const directory = join(root, "events");
+        const container = _container(directory);
+
+        await ensureAppDirectories(container);
+        await writeFile(join(directory, ".env"), "events.websocket.enable=false\nevents.kafka.enable=true\n", "utf-8");
+        await generateConf(container);
+
+        strictEqual(container.get("conf").get("events.websocket.enable"), false);
+        strictEqual(container.get("conf").get("events.kafka.enable"), true);
 
     });
 
