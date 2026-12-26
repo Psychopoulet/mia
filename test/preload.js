@@ -4,6 +4,7 @@
     const http = require("node:http");
 
     // externals
+    const kafkajs = require("kafkajs");
     const { WebSocketServer } = require("ws");
 
 // module
@@ -17,6 +18,27 @@ const handles = new Set();
 const originalHandles = process._getActiveHandles;
 const originalListen = http.Server.prototype.listen;
 const OriginalWebSocketServer = WebSocketServer;
+const OriginalKafka = kafkajs.Kafka;
+let CurrentKafka = OriginalKafka;
+
+// kafka.ts keeps the Kafka constructor from its first import.
+// Tests replace kafkajs.Kafka later, so this wrapper reads the current export on each construction.
+function BoundKafka (config) {
+
+    return new CurrentKafka(config);
+
+}
+
+Object.defineProperty(kafkajs, "Kafka", {
+    "configurable": true,
+    "enumerable": true,
+    "get": () => {
+        return BoundKafka;
+    },
+    "set": (value) => {
+        CurrentKafka = value === BoundKafka ? OriginalKafka : value;
+    }
+});
 
 // createServer() itself does not register the server. listen() does, including servers opened after this file.
 http.Server.prototype.listen = function listen (...args) {
