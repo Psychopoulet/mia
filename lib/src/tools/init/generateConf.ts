@@ -153,7 +153,7 @@ export default function generateConf (container: ContainerPattern): Promise<void
         }
 
         if (!confManager.has("events.queue-type")) {
-            confManager.set("events.queue-type", "none");
+            confManager.set("events.queue-type", "websocket");
         }
 
         if (!confManager.get<boolean>("debug")) {

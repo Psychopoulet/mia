@@ -80,12 +80,6 @@ export default function startApplication (): Promise<void> {
 
         return generateLogger(container);
 
-    // create event queue
-
-    }).then((): Promise<void> => {
-
-        return generateQueue(container);
-
     // log basic data
 
     }).then((): void => {
@@ -116,6 +110,12 @@ export default function startApplication (): Promise<void> {
     }).then((): Promise<void> => {
 
         return generateServer(container);
+
+    // create event queue
+
+    }).then((): Promise<void> => {
+
+        return generateQueue(container);
 
     // tray, after the server is listening
     }).then((): Promise<void> => {

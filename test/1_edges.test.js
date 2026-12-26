@@ -150,7 +150,7 @@ describe("host edges", () => {
         strictEqual(container.get("conf").get("port"), 8000);
         strictEqual(container.get("conf").get("debug"), false);
         strictEqual(0 < String(container.get("conf").get("auth-access-token")).length, true);
-        strictEqual(container.get("conf").get("events.queue-type"), "none");
+        strictEqual(container.get("conf").get("events.queue-type"), "websocket");
 
     });
 
