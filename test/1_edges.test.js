@@ -150,7 +150,7 @@ describe("host edges", () => {
         strictEqual(container.get("conf").get("port"), 8000);
         strictEqual(container.get("conf").get("debug"), false);
         strictEqual(0 < String(container.get("conf").get("auth-access-token")).length, true);
-        strictEqual(container.get("conf").get("events.queue_type"), "none");
+        strictEqual(container.get("conf").get("events.queue-type"), "none");
 
     });
 
@@ -160,10 +160,10 @@ describe("host edges", () => {
         const container = _container(directory);
 
         await ensureAppDirectories(container);
-        await writeFile(join(directory, ".env"), "events.queue_type=kafka\n", "utf-8");
+        await writeFile(join(directory, ".env"), "events.queue-type=kafka\n", "utf-8");
         await generateConf(container);
 
-        strictEqual(container.get("conf").get("events.queue_type"), "kafka");
+        strictEqual(container.get("conf").get("events.queue-type"), "kafka");
 
     });
 
@@ -173,7 +173,7 @@ describe("host edges", () => {
         const container = _container(directory);
 
         await ensureAppDirectories(container);
-        await writeFile(join(directory, ".env"), "events.queue_type=redis\n", "utf-8");
+        await writeFile(join(directory, ".env"), "events.queue-type=redis\n", "utf-8");
 
         await rejects(() => {
             return generateConf(container);

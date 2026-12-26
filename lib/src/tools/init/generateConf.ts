@@ -80,13 +80,13 @@ export default function generateConf (container: ContainerPattern): Promise<void
             .skeleton("events", "object")
             .document("events", "Event transports")
 
-                .skeleton("events.queue_type", "string")
-                .limit("events.queue_type", [
+                .skeleton("events.queue-type", "string")
+                .limit("events.queue-type", [
                     "websocket",
                     "kafka",
                     "none"
                 ])
-                .document("events.queue_type", "Event queue type: websocket, kafka, or none")
+                .document("events.queue-type", "Event queue type: websocket, kafka, or none")
 
                 .skeleton("events.kafka", "object")
                 .document("events.kafka", "Kafka event transport")
@@ -152,8 +152,8 @@ export default function generateConf (container: ContainerPattern): Promise<void
             confManager.set("logs.redis.enable", false);
         }
 
-        if (!confManager.has("events.queue_type")) {
-            confManager.set("events.queue_type", "none");
+        if (!confManager.has("events.queue-type")) {
+            confManager.set("events.queue-type", "none");
         }
 
         if (!confManager.get<boolean>("debug")) {
