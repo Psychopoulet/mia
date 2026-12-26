@@ -81,6 +81,11 @@ export default function registerAppData (container: ContainerPattern): Promise<v
 
             .document("database", "The application's orm (Sequelize)");
 
+        // web server
+
+        container
+            .document("web-server", "The application's web server (needed for the websocket connector)");
+
     });
 
 }

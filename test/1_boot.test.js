@@ -307,7 +307,7 @@ describe("application boot", () => {
         await mkdir(join(root, "mia", "plugins"), {
             "recursive": true
         });
-        await writeFile(join(dataDir, ".env"), "port=0\n", "utf-8");
+        await writeFile(join(dataDir, ".env"), "port=0\nevents.queue-type=none\n", "utf-8");
 
         _useHome(root);
 

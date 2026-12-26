@@ -29,8 +29,6 @@
     import type ContainerPattern from "node-containerpattern";
     import type Pluginsmanager from "node-pluginsmanager";
     import type { iFormattedError } from "node-pluginsmanager-plugin";
-    import type { Producer } from "kafkajs";
-    import type { WebSocket, WebSocketServer } from "ws";
 
     // locals
     import type { iLogger } from "./generateLogger";
@@ -194,56 +192,7 @@ export default async function generateServer (container: ContainerPattern): Prom
 
         const server: Server = createServer(app);
 
-        // create socket server
-
-        if ("kafka" === container.get<ConfManager>("conf").get<string>("events.queue-type")) {
-
-            container.get<Pluginsmanager>("plugins-manager").socketMiddleware(container.get<Producer>("events-queue"));
-
-        }
-        else if ("websocket" === container.get<ConfManager>("conf").get<string>("events.queue-type")) {
-
-            const WSServer = (await import("ws")).default.WebSocketServer;
-
-            const wss: WebSocketServer = new WSServer({
-                "server": server
-            });
-
-            wss.on("error", (err: Error): void => {
-                container.get<iLogger>("log").error(err.message);
-            }).on("connection", (ws: WebSocket): void => {
-
-                container.get<iLogger>("log").debug("Socket created");
-
-                ws.on("error", (err: Error): void => {
-                    container.get<iLogger>("log").warning(err.message);
-                });
-
-                ws.on("close", (code: number, reason: Buffer): void => {
-
-                    if (code) {
-
-                        if (reason.length) {
-                            container.get<iLogger>("log").info("Socket closed with code " + code + " (reason : " + reason.toString("utf-8") + ")");
-                        }
-                        else {
-                            container.get<iLogger>("log").info("Socket closed with code " + code);
-                        }
-
-                    }
-                    else {
-                        container.get<iLogger>("log").debug("Socket closed");
-                    }
-
-                });
-
-            });
-
-            // link socket to plugins
-
-            container.get<Pluginsmanager>("plugins-manager").socketMiddleware(wss);
-
-        }
+        container.set("web-server", server); // needed for the websocket connector
 
         // run http server
 

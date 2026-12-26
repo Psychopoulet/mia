@@ -3,6 +3,9 @@
     // externals
     import type ConfManager from "node-confmanager";
     import type ContainerPattern from "node-containerpattern";
+    import type Pluginsmanager from "node-pluginsmanager";
+    import type { Producer } from "kafkajs";
+    import type { WebSocketServer } from "ws";
 
 // private
 
@@ -24,7 +27,22 @@ export default async function generateQueue (container: ContainerPattern): Promi
 
         const generateKafkaQueue = (await import("../../connectors/queue/kafka")).default;
 
-        return generateKafkaQueue(container);
+        return generateKafkaQueue(container).then(() => {
+
+            container.get<Pluginsmanager>("plugins-manager").socketMiddleware(container.get<Producer>("events-queue"));
+
+        });
+
+    }
+    else if ("websocket" === _queueType) {
+
+        const generateWebsocketQueue = (await import("../../connectors/queue/websocket")).default;
+
+        return generateWebsocketQueue(container).then(() => {
+
+            container.get<Pluginsmanager>("plugins-manager").socketMiddleware(container.get<WebSocketServer>("events-queue"));
+
+        });
 
     }
 
@@ -39,6 +57,13 @@ export async function closeQueue (): Promise<void> {
         const closeKafkaQueue = (await import("../../connectors/queue/kafka")).closeQueue;
 
         return closeKafkaQueue();
+
+    }
+    else if ("websocket" === _queueType) {
+
+        const closeWebsocketQueue = (await import("../../connectors/queue/websocket")).closeQueue;
+
+        return closeWebsocketQueue();
 
     }
 

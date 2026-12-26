@@ -98,10 +98,12 @@ describe("kafka events", () => {
 
         const container = await _container(join(root, "off"));
 
+        container.get("conf").set("events.queue-type", "none");
+
         await generateQueue(container);
         await closeQueue();
 
-        strictEqual(container.has("kafka-producer"), false);
+        strictEqual(container.has("events-queue"), false);
 
     });
 
@@ -114,14 +116,14 @@ describe("kafka events", () => {
         await rejects(() => {
             return generateQueue(container);
         }, /Kafka brokers are missing/);
-        strictEqual(container.has("kafka-producer"), false);
+        strictEqual(container.has("events-queue"), false);
 
         container.get("conf").set("events.kafka.brokers", " , ");
 
         await rejects(() => {
             return generateQueue(container);
         }, /Kafka brokers are empty/);
-        strictEqual(container.has("kafka-producer"), false);
+        strictEqual(container.has("events-queue"), false);
 
     });
 
@@ -133,13 +135,18 @@ describe("kafka events", () => {
         container.get("conf").set("events.kafka.brokers", " kafka:9092, other:9092 ");
         container.get("conf").set("events.kafka.client-id", "mia-test");
         container.get("conf").set("events.kafka.tls", true);
+        container.set("plugins-manager", {
+            "socketMiddleware": () => {
+                return undefined;
+            }
+        });
 
         await _stubKafka(async (calls) => {
 
             await generateQueue(container);
 
             strictEqual(calls.connect, 1);
-            strictEqual("function" === typeof container.get("kafka-producer").connect, true);
+            strictEqual("function" === typeof container.get("events-queue").connect, true);
             strictEqual(calls.config.brokers.join(","), "kafka:9092,other:9092");
             strictEqual(calls.config.clientId, "mia-test");
             strictEqual(calls.config.ssl, true);
