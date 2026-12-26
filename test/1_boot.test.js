@@ -8,6 +8,7 @@
     const { strictEqual } = require("node:assert");
 
     // externals
+    const kafkajs = require("kafkajs");
     const { WebSocket } = require("ws");
 
     // locals
@@ -323,6 +324,106 @@ describe("application boot", () => {
         process.emit("SIGINT");
         await _wait(exitState);
         strictEqual(exitState.code, 0);
+
+    });
+
+    it("should boot with Kafka and no websocket server when events.queue_type is kafka", async () => {
+
+        const Original = kafkajs.Kafka;
+        const calls = {
+            "connect": 0
+        };
+
+        kafkajs.Kafka = function Kafka () {
+
+            return {
+                "producer": () => {
+                    return {
+                        "connect": () => {
+                            calls.connect += 1;
+                            return Promise.resolve();
+                        },
+                        "disconnect": () => {
+                            return Promise.resolve();
+                        },
+                        "send": () => {
+                            return Promise.resolve();
+                        },
+                        "sendBatch": () => {
+                            return Promise.resolve();
+                        }
+                    };
+                }
+            };
+
+        };
+
+        process.removeAllListeners("SIGINT");
+        process.removeAllListeners("SIGTERM");
+        exitState.code = null;
+        await _shutdown();
+        root = await mkdtemp(join(os.tmpdir(), "mia-boot-kafka-"));
+        roots.push(root);
+
+        const dataDir = join(root, "mia", "data");
+
+        await mkdir(dataDir, {
+            "recursive": true
+        });
+        await mkdir(join(root, "mia", "plugins"), {
+            "recursive": true
+        });
+        await writeFile(join(dataDir, ".env"), "port=0\nevents.queue_type=kafka\nevents.kafka.brokers=127.0.0.1:9092\n", "utf-8");
+
+        _useHome(root);
+
+        const Pluginsmanager = require("node-pluginsmanager");
+        const socketMiddleware = Pluginsmanager.prototype.socketMiddleware;
+        let plugin = null;
+
+        Pluginsmanager.prototype.socketMiddleware = function (server) {
+            plugin = this.plugins[0];
+            return socketMiddleware.call(this, server);
+        };
+
+        try {
+
+            await startApplication();
+
+            const port = _port();
+
+            strictEqual(0 < port, true);
+            strictEqual(await _request(port, "/"), 301);
+            strictEqual(process._getActiveHandles().some((handle) => {
+                return Boolean(handle && handle.clients && "function" === typeof handle.emit);
+            }), false);
+
+            await new Promise((resolve) => {
+                setTimeout(resolve, 50);
+            });
+
+            strictEqual(plugin !== null, true);
+            strictEqual(plugin._Server._socketServer !== null, true);
+            strictEqual("function" === typeof plugin._Server._socketServer.send, true);
+            strictEqual("function" === typeof plugin._Server._socketServer.sendBatch, true);
+
+            process.emit("SIGINT");
+            await _wait(exitState);
+            strictEqual(exitState.code, 0);
+            strictEqual(calls.connect, 1);
+
+        }
+        finally {
+
+            Pluginsmanager.prototype.socketMiddleware = socketMiddleware;
+            kafkajs.Kafka = Original;
+
+            if (null === exitState.code) {
+                process.emit("SIGINT");
+                await _wait(exitState);
+            }
+
+        }
 
     });
 

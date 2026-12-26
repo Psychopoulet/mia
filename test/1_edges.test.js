@@ -167,6 +167,20 @@ describe("host edges", () => {
 
     });
 
+    it("should reject an unknown event queue type", async () => {
+
+        const directory = join(root, "events-invalid");
+        const container = _container(directory);
+
+        await ensureAppDirectories(container);
+        await writeFile(join(directory, ".env"), "events.queue_type=redis\n", "utf-8");
+
+        await rejects(() => {
+            return generateConf(container);
+        }, /does not correspond to the limits/);
+
+    });
+
     it("should reject a postgres uri that cannot be reached", async () => {
 
         const directory = join(root, "postgres");
