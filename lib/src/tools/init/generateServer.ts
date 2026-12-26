@@ -196,12 +196,12 @@ export default async function generateServer (container: ContainerPattern): Prom
 
         // create socket server
 
-        if (container.get<ConfManager>("conf").get<boolean>("events.kafka.enable")) {
+        if ("kafka" === container.get<ConfManager>("conf").get<string>("events.queue_type")) {
 
             container.get<Pluginsmanager>("plugins-manager").socketMiddleware(container.get<Producer>("kafka-producer"));
 
         }
-        else if (container.get<ConfManager>("conf").get<boolean>("events.websocket.enable")) {
+        else if ("websocket" === container.get<ConfManager>("conf").get<string>("events.queue_type")) {
 
             const WSServer = (await import("ws")).default.WebSocketServer;
 

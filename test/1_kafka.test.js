@@ -94,7 +94,7 @@ describe("kafka events", () => {
 
     });
 
-    it("should leave Kafka closed when events.kafka.enable is false", async () => {
+    it("should leave Kafka closed when events.queue_type is none", async () => {
 
         const container = await _container(join(root, "off"));
 
@@ -109,8 +109,7 @@ describe("kafka events", () => {
 
         const container = await _container(join(root, "missing"));
 
-        container.get("conf").set("events.websocket.enable", false);
-        container.get("conf").set("events.kafka.enable", true);
+        container.get("conf").set("events.queue_type", "kafka");
 
         await rejects(() => {
             return generateQueue(container);
@@ -130,8 +129,7 @@ describe("kafka events", () => {
 
         const container = await _container(join(root, "on"));
 
-        container.get("conf").set("events.websocket.enable", false);
-        container.get("conf").set("events.kafka.enable", true);
+        container.get("conf").set("events.queue_type", "kafka");
         container.get("conf").set("events.kafka.brokers", " kafka:9092, other:9092 ");
         container.get("conf").set("events.kafka.client-id", "mia-test");
         container.get("conf").set("events.kafka.tls", true);

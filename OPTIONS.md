@@ -23,10 +23,8 @@
 | logs.redis.db | integer | Redis database index | |
 | logs.redis.tls | boolean | Use TLS for the Redis connection | |
 | events | object | Event transports | |
-| events.websocket | object | WebSocket event transport | |
-| events.websocket.enable | boolean | Send events over WebSocket | true |
+| events.queue_type | string | Event queue type: websocket, kafka, or none | none |
 | events.kafka | object | Kafka event transport | |
-| events.kafka.enable | boolean | Send events to Kafka | false |
 | events.kafka.brokers | string | Kafka broker list | |
 | events.kafka.client-id | string | Kafka client identifier | |
 | events.kafka.tls | boolean | Use TLS for the Kafka connection | |

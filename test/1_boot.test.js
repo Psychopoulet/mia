@@ -228,7 +228,7 @@ describe("application boot", () => {
         });
         const dbFile = join(dataDir, "from-uri.db");
 
-        await writeFile(join(dataDir, ".env"), "port=0\ndatabase-uri=sqlite:" + dbFile + "\n", "utf-8");
+        await writeFile(join(dataDir, ".env"), "port=0\nevents.queue_type=websocket\ndatabase-uri=sqlite:" + dbFile + "\n", "utf-8");
 
         _useHome(root);
 
@@ -289,7 +289,7 @@ describe("application boot", () => {
 
     });
 
-    it("should boot without a websocket server when events.websocket.enable is false", async () => {
+    it("should boot without a websocket server when events.queue_type is none", async () => {
 
         process.removeAllListeners("SIGINT");
         process.removeAllListeners("SIGTERM");
@@ -306,7 +306,7 @@ describe("application boot", () => {
         await mkdir(join(root, "mia", "plugins"), {
             "recursive": true
         });
-        await writeFile(join(dataDir, ".env"), "port=0\nevents.websocket.enable=false\n", "utf-8");
+        await writeFile(join(dataDir, ".env"), "port=0\n", "utf-8");
 
         _useHome(root);
 

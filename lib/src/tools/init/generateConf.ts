@@ -80,15 +80,16 @@ export default function generateConf (container: ContainerPattern): Promise<void
             .skeleton("events", "object")
             .document("events", "Event transports")
 
-                .skeleton("events.websocket", "object")
-                .document("events.websocket", "WebSocket event transport")
-                    .skeleton("events.websocket.enable", "boolean")
-                    .document("events.websocket.enable", "Send events over WebSocket")
+                .skeleton("events.queue_type", "string")
+                .limit("events.queue_type", [
+                    "websocket",
+                    "kafka",
+                    "none"
+                ])
+                .document("events.queue_type", "Event queue type: websocket, kafka, or none")
 
                 .skeleton("events.kafka", "object")
                 .document("events.kafka", "Kafka event transport")
-                    .skeleton("events.kafka.enable", "boolean")
-                    .document("events.kafka.enable", "Send events to Kafka")
                     .skeleton("events.kafka.brokers", "string")
                     .document("events.kafka.brokers", "Kafka broker list")
                     .skeleton("events.kafka.client-id", "string")
@@ -151,16 +152,8 @@ export default function generateConf (container: ContainerPattern): Promise<void
             confManager.set("logs.redis.enable", false);
         }
 
-        if (!confManager.has("events.websocket.enable")) {
-            confManager.set("events.websocket.enable", true);
-        }
-
-        if (!confManager.has("events.kafka.enable")) {
-            confManager.set("events.kafka.enable", false);
-        }
-
-        if (confManager.get<boolean>("events.websocket.enable") && confManager.get<boolean>("events.kafka.enable")) {
-            throw new Error("Kafka and WebSocket events cannot both be enabled");
+        if (!confManager.has("events.queue_type")) {
+            confManager.set("events.queue_type", "none");
         }
 
         if (!confManager.get<boolean>("debug")) {
