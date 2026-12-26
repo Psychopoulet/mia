@@ -99,6 +99,8 @@ export default function startApplication (): Promise<void> {
             log.debug("database file : " + container.get<string>("database-file"));
         }
 
+        log.debug("events queue type : " + conf.get<string>("events.queue-type"));
+
     // load plugins
 
     }).then((): Promise<void> => {
@@ -115,11 +117,7 @@ export default function startApplication (): Promise<void> {
 
     }).then((): Promise<void> => {
 
-        return generateQueue(container).then((): void => {
-
-            container.get<iLogger>("log").debug("events queue type : " + container.get<string>("events.queue-type"));
-
-        });
+        return generateQueue(container);
 
     // tray, after the server is listening
     }).then((): Promise<void> => {
