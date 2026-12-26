@@ -29,6 +29,7 @@
     import type ContainerPattern from "node-containerpattern";
     import type Pluginsmanager from "node-pluginsmanager";
     import type { iFormattedError } from "node-pluginsmanager-plugin";
+    import type { Producer } from "kafkajs";
     import type { WebSocket, WebSocketServer } from "ws";
 
     // locals
@@ -195,7 +196,12 @@ export default async function generateServer (container: ContainerPattern): Prom
 
         // create socket server
 
-        if (container.get<ConfManager>("conf").get<boolean>("events.websocket.enable")) {
+        if (container.get<ConfManager>("conf").get<boolean>("events.kafka.enable")) {
+
+            container.get<Pluginsmanager>("plugins-manager").socketMiddleware(container.get<Producer>("kafka-producer"));
+
+        }
+        else if (container.get<ConfManager>("conf").get<boolean>("events.websocket.enable")) {
 
             const WSServer = (await import("ws")).default.WebSocketServer;
 

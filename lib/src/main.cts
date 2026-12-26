@@ -15,7 +15,7 @@
     import generateConf from "./tools/init/generateConf";
     import generateDatabase from "./tools/init/generateDatabase";
     import generateLogger, { closeLogs } from "./tools/init/generateLogger";
-    import generateKafka, { closeKafka } from "./tools/init/generateKafka";
+    import generateQueue, { closeQueue } from "./tools/init/generateQueue";
     import managePlugins from "./tools/init/managePlugins";
     import generateServer from "./tools/init/generateServer";
     import generateSystray from "./tools/init/generateSystray";
@@ -80,11 +80,11 @@ export default function startApplication (): Promise<void> {
 
         return generateLogger(container);
 
-    // create kafka producer
+    // create event queue
 
     }).then((): Promise<void> => {
 
-        return generateKafka(container);
+        return generateQueue(container);
 
     // log basic data
 
@@ -138,7 +138,7 @@ export default function startApplication (): Promise<void> {
 
             }).then((): Promise<void> => {
 
-                return closeKafka();
+                return closeQueue();
 
             }).then((): Promise<void> => {
 

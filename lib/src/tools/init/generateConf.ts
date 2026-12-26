@@ -159,6 +159,10 @@ export default function generateConf (container: ContainerPattern): Promise<void
             confManager.set("events.kafka.enable", false);
         }
 
+        if (confManager.get<boolean>("events.websocket.enable") && confManager.get<boolean>("events.kafka.enable")) {
+            throw new Error("Kafka and WebSocket events cannot both be enabled");
+        }
+
         if (!confManager.get<boolean>("debug")) {
             process.env.NODE_ENV = "production";
         }
