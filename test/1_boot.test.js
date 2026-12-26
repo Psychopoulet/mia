@@ -289,6 +289,43 @@ describe("application boot", () => {
 
     });
 
+    it("should boot without a websocket server when events.websocket.enable is false", async () => {
+
+        process.removeAllListeners("SIGINT");
+        process.removeAllListeners("SIGTERM");
+        exitState.code = null;
+        await _shutdown();
+        root = await mkdtemp(join(os.tmpdir(), "mia-boot-ws-off-"));
+        roots.push(root);
+
+        const dataDir = join(root, "mia", "data");
+
+        await mkdir(dataDir, {
+            "recursive": true
+        });
+        await mkdir(join(root, "mia", "plugins"), {
+            "recursive": true
+        });
+        await writeFile(join(dataDir, ".env"), "port=0\nevents.websocket.enable=false\n", "utf-8");
+
+        _useHome(root);
+
+        await startApplication();
+
+        const port = _port();
+
+        strictEqual(0 < port, true);
+        strictEqual(await _request(port, "/"), 301);
+        strictEqual(process._getActiveHandles().some((handle) => {
+            return Boolean(handle && handle.clients && "function" === typeof handle.emit);
+        }), false);
+
+        process.emit("SIGINT");
+        await _wait(exitState);
+        strictEqual(exitState.code, 0);
+
+    });
+
     it("should log the sqlite file when no database uri is set", async () => {
 
         process.removeAllListeners("SIGINT");
