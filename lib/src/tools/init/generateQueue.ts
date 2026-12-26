@@ -56,12 +56,8 @@ export default async function generateQueue (container: ContainerPattern): Promi
 
     const conf: ConfManager = container.get<ConfManager>("conf");
 
-    if (!conf.has("events.kafka.enable") || !conf.get<boolean>("events.kafka.enable")) {
+    if (!conf.has("events.queue_type") || "kafka" !== conf.get<string>("events.queue_type")) {
         return Promise.resolve();
-    }
-
-    if (conf.has("events.websocket.enable") && conf.get<boolean>("events.websocket.enable")) {
-        throw new Error("Kafka and WebSocket events cannot both be enabled");
     }
 
     const { Kafka } = (await import("kafkajs")).default;
