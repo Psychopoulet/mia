@@ -12,8 +12,8 @@
 
     // locals
     const generateConf = require("../lib/src/tools/init/generateConf.ts").default;
-    const generateKafka = require("../lib/src/tools/init/generateKafka.ts").default;
-    const { closeKafka } = require("../lib/src/tools/init/generateKafka.ts");
+    const generateQueue = require("../lib/src/tools/init/generateQueue.ts").default;
+    const { closeQueue } = require("../lib/src/tools/init/generateQueue.ts");
 
 // private
 
@@ -86,7 +86,7 @@ describe("kafka events", () => {
 
     afterAll(async () => {
 
-        await closeKafka();
+        await closeQueue();
         await rm(root, {
             "force": true,
             "recursive": true
@@ -98,8 +98,8 @@ describe("kafka events", () => {
 
         const container = await _container(join(root, "off"));
 
-        await generateKafka(container);
-        await closeKafka();
+        await generateQueue(container);
+        await closeQueue();
 
         strictEqual(container.has("kafka-producer"), false);
 
@@ -109,17 +109,18 @@ describe("kafka events", () => {
 
         const container = await _container(join(root, "missing"));
 
+        container.get("conf").set("events.websocket.enable", false);
         container.get("conf").set("events.kafka.enable", true);
 
         await rejects(() => {
-            return generateKafka(container);
+            return generateQueue(container);
         }, /Kafka brokers are missing/);
         strictEqual(container.has("kafka-producer"), false);
 
         container.get("conf").set("events.kafka.brokers", " , ");
 
         await rejects(() => {
-            return generateKafka(container);
+            return generateQueue(container);
         }, /Kafka brokers are empty/);
         strictEqual(container.has("kafka-producer"), false);
 
@@ -129,6 +130,7 @@ describe("kafka events", () => {
 
         const container = await _container(join(root, "on"));
 
+        container.get("conf").set("events.websocket.enable", false);
         container.get("conf").set("events.kafka.enable", true);
         container.get("conf").set("events.kafka.brokers", " kafka:9092, other:9092 ");
         container.get("conf").set("events.kafka.client-id", "mia-test");
@@ -136,7 +138,7 @@ describe("kafka events", () => {
 
         await _stubKafka(async (calls) => {
 
-            await generateKafka(container);
+            await generateQueue(container);
 
             strictEqual(calls.connect, 1);
             strictEqual("function" === typeof container.get("kafka-producer").connect, true);
@@ -144,7 +146,7 @@ describe("kafka events", () => {
             strictEqual(calls.config.clientId, "mia-test");
             strictEqual(calls.config.ssl, true);
 
-            await closeKafka();
+            await closeQueue();
             strictEqual(calls.disconnect, 1);
 
         });

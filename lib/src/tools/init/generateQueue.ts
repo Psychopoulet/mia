@@ -52,12 +52,16 @@
 
 // module
 
-export default async function generateKafka (container: ContainerPattern): Promise<void> {
+export default async function generateQueue (container: ContainerPattern): Promise<void> {
 
     const conf: ConfManager = container.get<ConfManager>("conf");
 
     if (!conf.has("events.kafka.enable") || !conf.get<boolean>("events.kafka.enable")) {
         return Promise.resolve();
+    }
+
+    if (conf.has("events.websocket.enable") && conf.get<boolean>("events.websocket.enable")) {
+        throw new Error("Kafka and WebSocket events cannot both be enabled");
     }
 
     const { Kafka } = (await import("kafkajs")).default;
@@ -72,7 +76,7 @@ export default async function generateKafka (container: ContainerPattern): Promi
 
 }
 
-export function closeKafka (): Promise<void> {
+export function closeQueue (): Promise<void> {
 
     if (null === _producer) {
         return Promise.resolve();
