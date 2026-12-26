@@ -14,6 +14,7 @@
     // locals
     const startApplication = require("../lib/src/main.cts").default;
     const User = require("../lib/src/tools/models/User.ts").default;
+    const { closeQueue } = require("../lib/src/tools/init/generateQueue.ts");
 
 // consts
 
@@ -203,6 +204,7 @@ describe("application boot", () => {
         _restoreEnv();
         process.exit = originalExit;
 
+        await closeQueue();
         await _shutdown();
 
         await Promise.all(roots.map((directory) => {
