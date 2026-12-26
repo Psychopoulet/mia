@@ -29,6 +29,10 @@ services:
       logs.redis.password: "mia"
       logs.redis.db: "0"
       logs.redis.tls: "true"
+      events.queue-type: "kafka"
+      events.kafka.brokers: "kafka:9092"
+      events.kafka.client-id: "mia"
+      events.kafka.tls: "false"
       NODE_EXTRA_CA_CERTS: "/certs/ca.crt"
     volumes:
       - certs:/certs:ro

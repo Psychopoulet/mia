@@ -22,3 +22,9 @@
 | logs.redis.password | string | Redis password | |
 | logs.redis.db | integer | Redis database index | |
 | logs.redis.tls | boolean | Use TLS for the Redis connection | |
+| events | object | Event transports | |
+| events.queue-type | string | Event queue type: websocket, kafka, or none | websocket |
+| events.kafka | object | Kafka event transport | |
+| events.kafka.brokers | string | Kafka broker list | |
+| events.kafka.client-id | string | Kafka client identifier | |
+| events.kafka.tls | boolean | Use TLS for the Kafka connection | |

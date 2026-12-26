@@ -76,6 +76,27 @@ export default function generateConf (container: ContainerPattern): Promise<void
                     .skeleton("logs.redis.tls", "boolean")
                     .document("logs.redis.tls", "Use TLS for the Redis connection");
 
+        confManager
+            .skeleton("events", "object")
+            .document("events", "Event transports")
+
+                .skeleton("events.queue-type", "string")
+                .limit("events.queue-type", [
+                    "websocket",
+                    "kafka",
+                    "none"
+                ])
+                .document("events.queue-type", "Event queue type: websocket, kafka, or none")
+
+                .skeleton("events.kafka", "object")
+                .document("events.kafka", "Kafka event transport")
+                    .skeleton("events.kafka.brokers", "string")
+                    .document("events.kafka.brokers", "Kafka broker list")
+                    .skeleton("events.kafka.client-id", "string")
+                    .document("events.kafka.client-id", "Kafka client identifier")
+                    .skeleton("events.kafka.tls", "boolean")
+                    .document("events.kafka.tls", "Use TLS for the Kafka connection");
+
     const envFile: string = join(container.get<string>("data-directory"), ".env");
 
     // generate server key
@@ -129,6 +150,10 @@ export default function generateConf (container: ContainerPattern): Promise<void
 
         if (!confManager.has("logs.redis.enable")) {
             confManager.set("logs.redis.enable", false);
+        }
+
+        if (!confManager.has("events.queue-type")) {
+            confManager.set("events.queue-type", "websocket");
         }
 
         if (!confManager.get<boolean>("debug")) {

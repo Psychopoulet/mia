@@ -15,6 +15,7 @@
     import generateConf from "./tools/init/generateConf";
     import generateDatabase from "./tools/init/generateDatabase";
     import generateLogger, { closeLogs } from "./tools/init/generateLogger";
+    import generateQueue, { closeQueue } from "./tools/init/generateQueue";
     import managePlugins from "./tools/init/managePlugins";
     import generateServer from "./tools/init/generateServer";
     import generateSystray from "./tools/init/generateSystray";
@@ -98,6 +99,8 @@ export default function startApplication (): Promise<void> {
             log.debug("database file : " + container.get<string>("database-file"));
         }
 
+        log.debug("events queue type : " + conf.get<string>("events.queue-type"));
+
     // load plugins
 
     }).then((): Promise<void> => {
@@ -109,6 +112,12 @@ export default function startApplication (): Promise<void> {
     }).then((): Promise<void> => {
 
         return generateServer(container);
+
+    // create event queue
+
+    }).then((): Promise<void> => {
+
+        return generateQueue(container);
 
     // tray, after the server is listening
     }).then((): Promise<void> => {
@@ -128,6 +137,10 @@ export default function startApplication (): Promise<void> {
                 }
 
                 return Promise.resolve();
+
+            }).then((): Promise<void> => {
+
+                return closeQueue();
 
             }).then((): Promise<void> => {
 

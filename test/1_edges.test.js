@@ -150,6 +150,34 @@ describe("host edges", () => {
         strictEqual(container.get("conf").get("port"), 8000);
         strictEqual(container.get("conf").get("debug"), false);
         strictEqual(0 < String(container.get("conf").get("auth-access-token")).length, true);
+        strictEqual(container.get("conf").get("events.queue-type"), "websocket");
+
+    });
+
+    it("should load event transport flags from the env file", async () => {
+
+        const directory = join(root, "events");
+        const container = _container(directory);
+
+        await ensureAppDirectories(container);
+        await writeFile(join(directory, ".env"), "events.queue-type=kafka\n", "utf-8");
+        await generateConf(container);
+
+        strictEqual(container.get("conf").get("events.queue-type"), "kafka");
+
+    });
+
+    it("should reject an unknown event queue type", async () => {
+
+        const directory = join(root, "events-invalid");
+        const container = _container(directory);
+
+        await ensureAppDirectories(container);
+        await writeFile(join(directory, ".env"), "events.queue-type=redis\n", "utf-8");
+
+        await rejects(() => {
+            return generateConf(container);
+        }, /does not correspond to the limits/);
 
     });
 
