@@ -22,7 +22,7 @@ export default async function generateQueue (container: ContainerPattern): Promi
 
     if ("kafka" === _queueType) {
 
-        const generateKafkaQueue = (await import("./queue/kafka")).default;
+        const generateKafkaQueue = (await import("../../connectors/queue/kafka")).default;
 
         return generateKafkaQueue(container);
 
@@ -36,7 +36,7 @@ export async function closeQueue (): Promise<void> {
 
     if ("kafka" === _queueType) {
 
-        const closeKafkaQueue = (await import("./queue/kafka")).closeQueue;
+        const closeKafkaQueue = (await import("../../connectors/queue/kafka")).closeQueue;
 
         return closeKafkaQueue();
 
