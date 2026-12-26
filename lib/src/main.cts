@@ -115,7 +115,11 @@ export default function startApplication (): Promise<void> {
 
     }).then((): Promise<void> => {
 
-        return generateQueue(container);
+        return generateQueue(container).then((): void => {
+
+            container.get<iLogger>("log").debug("events queue type : " + container.get<string>("events.queue-type"));
+
+        });
 
     // tray, after the server is listening
     }).then((): Promise<void> => {
