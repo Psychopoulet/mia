@@ -15,6 +15,10 @@
     // locals
     import type { iLogger } from "../../tools/init/generateLogger";
 
+// private
+
+    let _wss: WebSocketServer | null = null;
+
 // module
 
 export default async function generateQueue (container: ContainerPattern): Promise<void> {
@@ -55,15 +59,42 @@ export default async function generateQueue (container: ContainerPattern): Promi
 
     });
 
+    _wss = wss;
     container.set("events-queue", wss);
 
     return Promise.resolve();
 
 }
 
-// needed for comply to the queue connectors interface
 export function closeQueue (): Promise<void> {
 
-    return Promise.resolve();
+    if (null === _wss) {
+        return Promise.resolve();
+    }
+
+    const wss: WebSocketServer = _wss;
+
+    _wss = null;
+
+    return new Promise((resolve: () => void, reject: (err: Error) => void): void => {
+
+        wss.close((err?: Error): void => {
+
+            if (err) {
+                reject(err);
+                return;
+            }
+
+            resolve();
+
+        });
+
+    }).then((): void => {
+
+        wss.clients.forEach((client: WebSocket): void => {
+            client.close();
+        });
+
+    });
 
 }
