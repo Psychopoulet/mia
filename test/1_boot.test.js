@@ -229,7 +229,7 @@ describe("application boot", () => {
         });
         const dbFile = join(dataDir, "from-uri.db");
 
-        await writeFile(join(dataDir, ".env"), "port=0\nevents.queue_type=websocket\ndatabase-uri=sqlite:" + dbFile + "\n", "utf-8");
+        await writeFile(join(dataDir, ".env"), "port=0\nevents.queue-type=websocket\ndatabase-uri=sqlite:" + dbFile + "\n", "utf-8");
 
         _useHome(root);
 
@@ -290,7 +290,7 @@ describe("application boot", () => {
 
     });
 
-    it("should boot without a websocket server when events.queue_type is none", async () => {
+    it("should boot without a websocket server when events.queue-type is none", async () => {
 
         process.removeAllListeners("SIGINT");
         process.removeAllListeners("SIGTERM");
@@ -327,7 +327,7 @@ describe("application boot", () => {
 
     });
 
-    it("should boot with Kafka and no websocket server when events.queue_type is kafka", async () => {
+    it("should boot with Kafka and no websocket server when events.queue-type is kafka", async () => {
 
         const Original = kafkajs.Kafka;
         const calls = {
@@ -373,7 +373,7 @@ describe("application boot", () => {
         await mkdir(join(root, "mia", "plugins"), {
             "recursive": true
         });
-        await writeFile(join(dataDir, ".env"), "port=0\nevents.queue_type=kafka\nevents.kafka.brokers=127.0.0.1:9092\n", "utf-8");
+        await writeFile(join(dataDir, ".env"), "port=0\nevents.queue-type=kafka\nevents.kafka.brokers=127.0.0.1:9092\n", "utf-8");
 
         _useHome(root);
 
