@@ -22,9 +22,33 @@
     const GROUP_ID: string = "mia-kafka-client";
     const CLIENT_ID: string = "mia-kafka-client";
 
+    const WS_PORT: number = 8001;
+    const WS_TOPIC: string = "events";
+
 // module
 
 async function start (): Promise<void> {
+
+    const server = Bun.serve({
+        "hostname": "0.0.0.0",
+        "port": WS_PORT,
+        "fetch": (req: Request, bunServer: Bun.Server<undefined>): Response | undefined => {
+
+            if (bunServer.upgrade(req)) {
+                return;
+            }
+
+            return new Response("Upgrade failed", {
+                "status": 500
+            });
+
+        },
+        "websocket": {
+            "open": (ws: Bun.ServerWebSocket<undefined>): void => {
+                ws.subscribe(WS_TOPIC);
+            }
+        }
+    });
 
     const consumer = new Kafka({
         "brokers": BROKERS,
@@ -46,7 +70,10 @@ async function start (): Promise<void> {
                 return;
             }
 
-            console.log(payload.message.value.toString());
+            const text: string = payload.message.value.toString();
+
+            console.log(text);
+            server.publish(WS_TOPIC, text);
 
         }
     });
