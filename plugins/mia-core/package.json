@@ -46,7 +46,7 @@
     "bun": ">=1.4.5"
   },
   "dependencies": {
-    "node-pluginsmanager-plugin": "7.4.7"
+    "node-pluginsmanager-plugin": "7.5.0"
   },
   "devDependencies": {
     "@types/express": "5.0.6",
@@ -66,6 +66,7 @@
     "react": "19.3.1",
     "react-bootstrap-fontawesome": "git+ssh://git@github.com/Psychopoulet/react-bootstrap-fontawesome",
     "react-dom": "19.3.1",
+    "redis": "6.4.0",
     "rimraf": "6.1.4",
     "sequelize": "6.37.8",
     "typescript": "6.0.3",
