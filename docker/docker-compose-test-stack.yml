@@ -70,7 +70,7 @@ services:
         fi
         openssl req -x509 -newkey rsa:2048 -nodes -days 365 -subj "/CN=mia-test-stack-ca" -keyout ca.key -out ca.crt
         openssl req -newkey rsa:2048 -nodes -subj "/CN=redis" -keyout server.key -out server.csr
-        printf "subjectAltName=DNS:redis,DNS:localhost,DNS:monitoring.localhost,IP:127.0.0.1\n" > san.ext
+        printf "subjectAltName=DNS:redis,DNS:localhost,DNS:monitoring.localhost,DNS:sockets.localhost,IP:127.0.0.1\n" > san.ext
         openssl x509 -req -days 365 -in server.csr -CA ca.crt -CAkey ca.key -CAcreateserial -extfile san.ext -out server.crt
         chmod 644 server.key
     volumes:
