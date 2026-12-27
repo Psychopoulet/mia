@@ -194,17 +194,23 @@ export default async function generateServer (container: ContainerPattern): Prom
 
         container.set("web-server", server); // needed for the websocket connector
 
-        // run http server
+        return Promise.resolve();
 
-        return new Promise((resolve: () => void): void => {
+    });
 
-            server.listen(container.get<ConfManager>("conf").get<number>("port"), (): void => {
+}
 
-                container.get<iLogger>("log").success("started on port " + container.get<ConfManager>("conf").get<number>("port"));
+export function listenServer (container: ContainerPattern): Promise<void> {
 
-                resolve();
+    const server: Server = container.get<Server>("web-server");
 
-            });
+    return new Promise((resolve: () => void): void => {
+
+        server.listen(container.get<ConfManager>("conf").get<number>("port"), (): void => {
+
+            container.get<iLogger>("log").success("started on port " + container.get<ConfManager>("conf").get<number>("port"));
+
+            resolve();
 
         });
 

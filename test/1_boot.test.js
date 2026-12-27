@@ -335,6 +335,7 @@ describe("application boot", () => {
         const calls = {
             "connect": 0
         };
+        const sent = [];
 
         kafkajs.Kafka = function Kafka () {
 
@@ -348,7 +349,8 @@ describe("application boot", () => {
                         "disconnect": () => {
                             return Promise.resolve();
                         },
-                        "send": () => {
+                        "send": (payload) => {
+                            sent.push(payload);
                             return Promise.resolve();
                         },
                         "sendBatch": () => {
@@ -408,6 +410,13 @@ describe("application boot", () => {
             strictEqual(plugin._Server._socketServer !== null, true);
             strictEqual("function" === typeof plugin._Server._socketServer.send, true);
             strictEqual("function" === typeof plugin._Server._socketServer.sendBatch, true);
+            strictEqual(sent.some((payload) => {
+
+                const message = JSON.parse(payload.messages[0].value);
+
+                return "mia-core" === message.plugin && "initialized" === message.command;
+
+            }), true);
 
             process.emit("SIGINT");
             await _wait(exitState);

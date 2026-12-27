@@ -20,7 +20,7 @@
 
 // module
 
-export default function managePlugins (container: ContainerPattern): Promise<void> {
+export default function generatePlugins (container: ContainerPattern): Promise<void> {
 
     const logger: iLogger = container.get<iLogger>("log");
 
@@ -103,8 +103,12 @@ export default function managePlugins (container: ContainerPattern): Promise<voi
         return pluginsManager.addExternalPluginDirectory(join(installRoot(), "plugins", "mia-core"));
     }).then((): Promise<void> => {
         return pluginsManager.loadAll(container);
-    }).then((): Promise<void> => {
-        return pluginsManager.initAll(container);
     });
+
+}
+
+export function initPlugins (container: ContainerPattern): Promise<void> {
+
+    return container.get<Pluginsmanager>("plugins-manager").initAll(container);
 
 }
