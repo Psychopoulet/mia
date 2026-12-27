@@ -16,8 +16,8 @@
     import generateDatabase from "./tools/init/generateDatabase";
     import generateLogger, { closeLogs } from "./tools/init/generateLogger";
     import generateQueue, { closeQueue } from "./tools/init/generateQueue";
-    import managePlugins from "./tools/init/managePlugins";
-    import generateServer from "./tools/init/generateServer";
+    import generatePlugins, { initPlugins } from "./tools/init/generatePlugins";
+    import generateServer, { listenServer } from "./tools/init/generateServer";
     import generateSystray from "./tools/init/generateSystray";
 
 // types & interfaces
@@ -105,7 +105,7 @@ export default function startApplication (): Promise<void> {
 
     }).then((): Promise<void> => {
 
-        return managePlugins(container);
+        return generatePlugins(container);
 
     // create server
 
@@ -118,6 +118,18 @@ export default function startApplication (): Promise<void> {
     }).then((): Promise<void> => {
 
         return generateQueue(container);
+
+    // init plugins
+
+    }).then((): Promise<void> => {
+
+        return initPlugins(container);
+
+    // listen
+
+    }).then((): Promise<void> => {
+
+        return listenServer(container);
 
     // tray, after the server is listening
     }).then((): Promise<void> => {
