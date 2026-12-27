@@ -20,7 +20,7 @@
     const generateLogger = require("../lib/src/tools/init/generateLogger.ts").default;
     const getRequestPath = require("../lib/src/tools/init/getRequestPath.ts").default;
     const Log = require("../lib/src/tools/models/Log.ts").default;
-    const managePlugins = require("../lib/src/tools/init/managePlugins.ts").default;
+    const generatePlugins = require("../lib/src/tools/init/generatePlugins.ts").default;
     const { sign, verify } = require("../lib/src/tools/AuthJWT.ts");
     const Token = require("../lib/src/tools/models/Token.ts").default;
     const User = require("../lib/src/tools/models/User.ts").default;
@@ -212,7 +212,7 @@ describe("host edges", () => {
         const log = container.get("log");
 
         await ensureAppDirectories(container);
-        await managePlugins(container).catch(() => {
+        await generatePlugins(container).catch(() => {
             return null;
         });
 
