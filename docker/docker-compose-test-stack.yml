@@ -44,6 +44,18 @@ services:
       kafka:
         condition: service_healthy
 
+  kafka-client:
+    image: oven/bun:1.4.5-alpine
+    working_dir: /app
+    command: ["sh", "-c", "bun install && bun index.ts"]
+    environment:
+      KAFKA_BROKERS: "kafka:9092"
+    volumes:
+      - ./kafka:/app
+    depends_on:
+      kafka:
+        condition: service_healthy
+
   # services
 
   certs:
