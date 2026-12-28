@@ -41,6 +41,10 @@ export default function generateConf (container: ContainerPattern): Promise<void
             .document("tray-enable", "Show the system tray icon");
 
         confManager
+            .skeleton("socket-url", "string")
+            .document("socket-url", "The application's socket url");
+
+        confManager
             .skeleton("logs", "object")
             .document("logs", "Log transports")
 
@@ -134,6 +138,10 @@ export default function generateConf (container: ContainerPattern): Promise<void
 
         if (!confManager.has("tray-enable")) {
             confManager.set("tray-enable", false);
+        }
+
+        if (!confManager.has("socket-url")) {
+            confManager.set("socket-url", "(\"https:\" === window.location.protocol ? \"wss:\" : \"ws:\") + \"//\" + window.location.host");
         }
 
         if (!confManager.has("logs.console.enable")) {

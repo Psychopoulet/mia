@@ -17,6 +17,7 @@ services:
       port: "8000"
       debug: "false"
       tray-enable: "false"
+      socket-url: '"wss://sockets.localhost:8000"'
       auth-access-token: "test-stack-token"
       database-uri: "postgres://mia:mia@postgres:5432/mia"
       logs.file.enable: "false"
