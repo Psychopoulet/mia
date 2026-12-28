@@ -252,9 +252,9 @@ export default class MediatorCore extends Mediator<iEventsMinimal & {
 
             return content
 
-                .replace(/"{{plugin.name}}"/g, this.getPluginName())
-                .replace(/"{{plugin.version}}"/g, this.getPluginVersion())
-                .replace(/"{{plugin.description}}"/g, this.getPluginDescription())
+                .replace(/{{plugin.name}}/g, this.getPluginName())
+                .replace(/{{plugin.version}}/g, this.getPluginVersion())
+                .replace(/{{plugin.description}}/g, this.getPluginDescription())
                 .replace(/"{{socket.url}}"/g, this._container?.get<ConfManager>("conf").get<string>("socket-url") ?? "");
 
         });
@@ -273,9 +273,9 @@ export default class MediatorCore extends Mediator<iEventsMinimal & {
 
             return content
 
-                .replace(/"{{plugin.name}}"/g, this.getPluginName())
-                .replace(/"{{plugin.version}}"/g, this.getPluginVersion())
-                .replace(/"{{plugin.description}}"/g, this.getPluginDescription())
+                .replace(/{{plugin.name}}/g, this.getPluginName())
+                .replace(/{{plugin.version}}/g, this.getPluginVersion())
+                .replace(/{{plugin.description}}/g, this.getPluginDescription())
                 .replace(/"{{socket.url}}"/g, this._container?.get<ConfManager>("conf").get<string>("socket-url") ?? "");
 
         });
