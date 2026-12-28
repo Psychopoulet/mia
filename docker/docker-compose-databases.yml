@@ -1,0 +1,63 @@
+name: mia-test-databases
+
+include:
+  - docker-compose-basics.yml
+
+services:
+
+  mia:
+    environment:
+      database-uri: "postgres://mia:mia@postgres:5432/mia"
+      logs.redis.enable: "true"
+      logs.redis.host: "redis"
+      logs.redis.port: "6379"
+      logs.redis.username: "default"
+      logs.redis.password: "mia"
+      logs.redis.db: "0"
+      logs.redis.tls: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: mia
+      POSTGRES_PASSWORD: mia
+      POSTGRES_DB: mia
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mia -d mia"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:8-alpine
+    command:
+      - redis-server
+      - --requirepass
+      - mia
+      - --port
+      - "0"
+      - --tls-port
+      - "6379"
+      - --tls-cert-file
+      - /certs/server.crt
+      - --tls-key-file
+      - /certs/server.key
+      - --tls-ca-cert-file
+      - /certs/ca.crt
+      - --tls-auth-clients
+      - "no"
+    volumes:
+      - certs:/certs:ro
+    healthcheck:
+      test: ["CMD", "redis-cli", "--tls", "--cacert", "/certs/ca.crt", "--no-auth-warning", "-a", "mia", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    depends_on:
+      certs:
+        condition: service_completed_successfully
