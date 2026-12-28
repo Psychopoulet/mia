@@ -230,6 +230,8 @@ export default class MediatorCore extends Mediator<iEventsMinimal & {
 
     public getFrontIndex (): Promise<operations["getFrontIndex"]["responses"]["200"]["content"]["text/html"]> {
 
+        console.log("getFrontIndex", this._container?.get<ConfManager>("conf").get<string>("socket-url") ?? "");
+
         return this._readPublic("index.html").then((content: string): string => {
 
             return content
@@ -244,13 +246,16 @@ export default class MediatorCore extends Mediator<iEventsMinimal & {
 
     public getFrontMenu (): Promise<operations["getFrontMenu"]["responses"]["200"]["content"]["text/javascript"]> {
 
+        console.log("getFrontMenu", this._container?.get<ConfManager>("conf").get<string>("socket-url") ?? "");
+
         return this._readPublic(join("dist", "menu.min.js")).then((content: string): string => {
 
             return content
 
-                .replace(/{{plugin.name}}/g, this.getPluginName())
-                .replace(/{{plugin.version}}/g, this.getPluginVersion())
-                .replace(/{{plugin.description}}/g, this.getPluginDescription());
+                .replace(/"{{plugin.name}}"/g, this.getPluginName())
+                .replace(/"{{plugin.version}}"/g, this.getPluginVersion())
+                .replace(/"{{plugin.description}}"/g, this.getPluginDescription())
+                .replace(/"{{socket.url}}"/g, this._container?.get<ConfManager>("conf").get<string>("socket-url") ?? "");
 
         });
 
@@ -262,13 +267,16 @@ export default class MediatorCore extends Mediator<iEventsMinimal & {
 
     public getFrontApp (): Promise<operations["getFrontApp"]["responses"]["200"]["content"]["text/javascript"]> {
 
+        console.log("getFrontApp", this._container?.get<ConfManager>("conf").get<string>("socket-url") ?? "");
+
         return this._readPublic(join("dist", "bundle.min.js")).then((content: string): string => {
 
             return content
 
-                .replace(/{{plugin.name}}/g, this.getPluginName())
-                .replace(/{{plugin.version}}/g, this.getPluginVersion())
-                .replace(/{{plugin.description}}/g, this.getPluginDescription());
+                .replace(/"{{plugin.name}}"/g, this.getPluginName())
+                .replace(/"{{plugin.version}}"/g, this.getPluginVersion())
+                .replace(/"{{plugin.description}}"/g, this.getPluginDescription())
+                .replace(/"{{socket.url}}"/g, this._container?.get<ConfManager>("conf").get<string>("socket-url") ?? "");
 
         });
 

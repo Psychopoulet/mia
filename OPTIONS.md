@@ -7,6 +7,7 @@
 | auth-access-token | string | The application's access token | |
 | database-uri | string | URI of the application database (postgres://, postgresql:// or sqlite://). Empty or unset uses local SQLite. | |
 | tray-enable | boolean | Show the system tray icon | false |
+| socket-url | string | The application's socket url | ("https:" === window.location.protocol ? "wss:" : "ws:") + "//" + window.location.host |
 | logs | object | Log transports | |
 | logs.file | object | Daily file log transport | |
 | logs.file.enable | boolean | Write logs to the daily file | false |

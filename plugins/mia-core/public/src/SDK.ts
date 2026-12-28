@@ -129,10 +129,7 @@ export class SDK extends EventEmitter<{
             return;
         }
 
-        this._socket = new WebSocket(
-            ("https:" === window.location.protocol ? "wss:" : "ws:")
-            + "//" + window.location.host
-        );
+        this._socket = new WebSocket("{{socket.url}}");
 
         this._socket.onopen = (): void => {
             this.emit("connected");
