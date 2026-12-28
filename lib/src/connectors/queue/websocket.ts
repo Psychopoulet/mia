@@ -76,7 +76,7 @@ export function closeQueue (): Promise<void> {
 
     _wss = null;
 
-    return new Promise((resolve: () => void, reject: (err: Error) => void): void => {
+    return new Promise((resolve: (value: unknown) => void, reject: (reason?: unknown) => void): void => {
 
         wss.close((err?: Error): void => {
 
@@ -85,7 +85,7 @@ export function closeQueue (): Promise<void> {
                 return;
             }
 
-            resolve();
+            resolve(undefined);
 
         });
 
