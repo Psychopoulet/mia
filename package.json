@@ -81,10 +81,10 @@
     "winston": "3.19.0",
     "winston-daily-rotate-file": "5.0.0",
     "winston-transport": "4.9.0",
-    "ws": "8.23.2"
+    "ws": "8.23.4"
   },
   "devDependencies": {
-    "@types/bun": "1.4.5",
+    "@types/bun": "1.5.0",
     "@types/compression": "1.8.1",
     "@types/cors": "2.8.19",
     "@types/express": "5.0.6",
@@ -102,8 +102,8 @@
     "used-deps-analyzer": "0.4.2"
   },
   "overrides": {
-    "glob": "15.0.5",
-    "minimatch": "11.0.13",
+    "glob": "15.0.17",
+    "minimatch": "11.0.28",
     "uuid": "14.0.3"
   },
 
