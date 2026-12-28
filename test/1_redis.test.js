@@ -14,10 +14,10 @@
     const ContainerPattern = require("node-containerpattern");
 
     // locals
-    const generateConf = require("../lib/src/tools/init/generateConf.ts").default;
-    const generateDatabase = require("../lib/src/tools/init/generateDatabase.ts").default;
-    const generateLogger = require("../lib/src/tools/init/generateLogger.ts").default;
-    const { closeLogs } = require("../lib/src/tools/init/generateLogger.ts");
+    const generateConf = require("../lib/src/init/generateConf.ts").default;
+    const generateDatabase = require("../lib/src/init/generateDatabase.ts").default;
+    const generateLogger = require("../lib/src/init/generateLogger.ts").default;
+    const { closeLogs } = require("../lib/src/init/generateLogger.ts");
     const startApplication = require("../lib/src/main.cts").default;
     const User = require("../lib/src/tools/models/User.ts").default;
 

@@ -10,15 +10,15 @@
     import ContainerPattern from "node-containerpattern";
 
     // locals
-    import registerAppData from "./tools/init/registerAppData";
-    import ensureAppDirectories from "./tools/init/ensureAppDirectories";
-    import generateConf from "./tools/init/generateConf";
-    import generateDatabase from "./tools/init/generateDatabase";
-    import generateLogger, { closeLogs } from "./tools/init/generateLogger";
-    import generateQueue, { closeQueue } from "./tools/init/generateQueue";
-    import generatePlugins, { initPlugins } from "./tools/init/generatePlugins";
-    import generateServer, { listenServer } from "./tools/init/generateServer";
-    import generateSystray from "./tools/init/generateSystray";
+    import registerAppData from "./init/registerAppData";
+    import ensureAppDirectories from "./init/ensureAppDirectories";
+    import generateConf from "./init/generateConf";
+    import generateDatabase from "./init/generateDatabase";
+    import generateLogger, { closeLogs } from "./init/generateLogger";
+    import generateQueue, { closeQueue } from "./init/generateQueue";
+    import generatePlugins, { initPlugins } from "./init/generatePlugins";
+    import generateServer, { listenServer } from "./init/generateServer";
+    import generateSystray from "./init/generateSystray";
 
 // types & interfaces
 
@@ -28,7 +28,7 @@
     import type { Sequelize } from "sequelize";
 
     // locals
-    import type { iLogger } from "./tools/init/generateLogger";
+    import type { iLogger } from "./init/generateLogger";
 
 // consts
 

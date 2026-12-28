@@ -13,10 +13,10 @@
 
     // locals
 
-    import installRoot from "../installRoot";
+    import installRoot from "../tools/installRoot";
     import getRequestPath from "./getRequestPath";
 
-    import authorization from "../../api/authorization";
+    import authorization from "../api/authorization";
 
 // types & interfaces
 

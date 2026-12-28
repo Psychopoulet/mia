@@ -5,8 +5,8 @@
     import { join } from "node:path";
 
     // locals
-    import appHome from "../appHome";
-    import installRoot from "../installRoot";
+    import appHome from "../tools/appHome";
+    import installRoot from "../tools/installRoot";
 
 // types & interfaces
 

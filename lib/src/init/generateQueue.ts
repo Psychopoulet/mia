@@ -25,7 +25,7 @@ export default async function generateQueue (container: ContainerPattern): Promi
 
     if ("kafka" === _queueType) {
 
-        const generateKafkaQueue = (await import("../../connectors/queue/kafka")).default;
+        const generateKafkaQueue = (await import("../connectors/queue/kafka")).default;
 
         return generateKafkaQueue(container).then(() => {
 
@@ -36,7 +36,7 @@ export default async function generateQueue (container: ContainerPattern): Promi
     }
     else if ("websocket" === _queueType) {
 
-        const generateWebsocketQueue = (await import("../../connectors/queue/websocket")).default;
+        const generateWebsocketQueue = (await import("../connectors/queue/websocket")).default;
 
         return generateWebsocketQueue(container).then(() => {
 
@@ -54,14 +54,14 @@ export async function closeQueue (): Promise<void> {
 
     if ("kafka" === _queueType) {
 
-        const closeKafkaQueue = (await import("../../connectors/queue/kafka")).closeQueue;
+        const closeKafkaQueue = (await import("../connectors/queue/kafka")).closeQueue;
 
         return closeKafkaQueue();
 
     }
     else if ("websocket" === _queueType) {
 
-        const closeWebsocketQueue = (await import("../../connectors/queue/websocket")).closeQueue;
+        const closeWebsocketQueue = (await import("../connectors/queue/websocket")).closeQueue;
 
         return closeWebsocketQueue();
 

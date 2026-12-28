@@ -49,7 +49,7 @@ export default async function generateLogger (container: ContainerPattern): Prom
 
     if (_on(conf, "logs.file.enable")) {
 
-        const LogsTransportFiles = (await import("../../connectors/logs/Files")).default;
+        const LogsTransportFiles = (await import("../connectors/logs/Files")).default;
 
         transports.push(new LogsTransportFiles(logLevel, logsDirectory));
 
@@ -57,7 +57,7 @@ export default async function generateLogger (container: ContainerPattern): Prom
 
     if (_on(conf, "logs.sql.enable")) {
 
-        const LogsSequelizeTransport = (await import("../../connectors/logs/Sequelize")).default;
+        const LogsSequelizeTransport = (await import("../connectors/logs/Sequelize")).default;
 
         transports.push(new LogsSequelizeTransport(logLevel, container));
 
@@ -65,7 +65,7 @@ export default async function generateLogger (container: ContainerPattern): Prom
 
     if (_on(conf, "logs.redis.enable")) {
 
-        const LogsTransportRedis = (await import("../../connectors/logs/Redis")).default;
+        const LogsTransportRedis = (await import("../connectors/logs/Redis")).default;
 
         const transportRedis = new LogsTransportRedis(logLevel, container);
 
@@ -85,7 +85,7 @@ export default async function generateLogger (container: ContainerPattern): Prom
 
     if (_on(conf, "logs.console.enable")) {
 
-        const LogsTransportConsole = (await import("../../connectors/logs/Console")).default;
+        const LogsTransportConsole = (await import("../connectors/logs/Console")).default;
 
         transports.push(new LogsTransportConsole(logLevel));
 
