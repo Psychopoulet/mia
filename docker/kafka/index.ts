@@ -52,7 +52,8 @@ async function start (): Promise<void> {
 
     const consumer = new Kafka({
         "brokers": BROKERS,
-        "clientId": CLIENT_ID
+        "clientId": CLIENT_ID,
+        "ssl": true
     }).consumer({
         "groupId": GROUP_ID
     });

@@ -33,7 +33,7 @@ services:
       events.queue-type: "kafka"
       events.kafka.brokers: "kafka:9092"
       events.kafka.client-id: "mia"
-      events.kafka.tls: "false"
+      events.kafka.tls: "true"
       NODE_EXTRA_CA_CERTS: "/certs/ca.crt"
     volumes:
       - certs:/certs:ro
@@ -51,14 +51,18 @@ services:
     command: ["sh", "-c", "apk add --no-cache curl && bun install && bun index.ts"]
     environment:
       KAFKA_BROKERS: "kafka:9092"
+      NODE_EXTRA_CA_CERTS: "/certs/ca.crt"
     volumes:
       - ./kafka:/app
+      - certs:/certs:ro
     healthcheck:
       test: ["CMD-SHELL", "curl -sS -o /dev/null http://127.0.0.1:8001/"]
       interval: 10s
       timeout: 10s
       retries: 30
     depends_on:
+      certs:
+        condition: service_completed_successfully
       kafka:
         condition: service_healthy
 
@@ -76,9 +80,10 @@ services:
         fi
         openssl req -x509 -newkey rsa:2048 -nodes -days 365 -subj "/CN=mia-test-stack-ca" -keyout ca.key -out ca.crt
         openssl req -newkey rsa:2048 -nodes -subj "/CN=redis" -keyout server.key -out server.csr
-        printf "subjectAltName=DNS:redis,DNS:localhost,DNS:monitoring.localhost,DNS:sockets.localhost,IP:127.0.0.1\n" > san.ext
+        printf "subjectAltName=DNS:redis,DNS:localhost,DNS:monitoring.localhost,DNS:kafka,DNS:sockets.localhost,IP:127.0.0.1\n" > san.ext
         openssl x509 -req -days 365 -in server.csr -CA ca.crt -CAkey ca.key -CAcreateserial -extfile san.ext -out server.crt
         chmod 644 server.key
+        cat server.key server.crt > kafka.pem
     volumes:
       - certs:/certs
 
@@ -148,23 +153,33 @@ services:
     environment:
       KAFKA_NODE_ID: "1"
       KAFKA_PROCESS_ROLES: "broker,controller"
-      KAFKA_LISTENERS: "PLAINTEXT://:9092,CONTROLLER://:9093"
-      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka:9092"
+      KAFKA_LISTENERS: "CLIENT://:9092,CONTROLLER://:9093"
+      KAFKA_ADVERTISED_LISTENERS: "CLIENT://kafka:9092"
       KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT"
+      KAFKA_INTER_BROKER_LISTENER_NAME: "CLIENT"
       KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:9093"
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
       KAFKA_LOG_DIRS: "/var/lib/kafka/data"
       KAFKA_HEAP_OPTS: "-Xms256m -Xmx256m"
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,CLIENT:SSL"
+      KAFKA_SSL_KEYSTORE_TYPE: "PEM"
+      KAFKA_SSL_KEYSTORE_LOCATION: "/certs/kafka.pem"
+      KAFKA_SSL_TRUSTSTORE_TYPE: "PEM"
+      KAFKA_SSL_TRUSTSTORE_LOCATION: "/certs/ca.crt"
+      KAFKA_SSL_CLIENT_AUTH: "none"
     volumes:
       - kafka:/var/lib/kafka/data
+      - certs:/certs:ro
     healthcheck:
-      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server kafka:9092 > /dev/null"]
+      test: ["CMD-SHELL", "printf 'security.protocol=SSL\\nssl.truststore.type=PEM\\nssl.truststore.location=/certs/ca.crt\\n' > /tmp/client.properties && /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server kafka:9092 --command-config /tmp/client.properties > /dev/null"]
       interval: 10s
       timeout: 20s
       retries: 20
+    depends_on:
+      certs:
+        condition: service_completed_successfully
 
   # observability
 
