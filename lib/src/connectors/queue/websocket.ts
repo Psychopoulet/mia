@@ -13,7 +13,7 @@
     import type { WebSocket } from "ws";
 
     // locals
-    import type { iLogger } from "../../tools/init/generateLogger";
+    import type { iLogger } from "../../init/generateLogger";
 
 // private
 

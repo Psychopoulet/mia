@@ -1,12 +1,12 @@
 ---
 description: Keep OPTIONS.md in sync when ConfManager tags change
-globs: lib/src/tools/init/generateConf.ts
+globs: lib/src/init/generateConf.ts
 alwaysApply: false
 ---
 
 # Configuration documentation
 
-A change to a ConfManager tag in `lib/src/tools/init/generateConf.ts` updates the matching row in `OPTIONS.md` in the same change.
+A change to a ConfManager tag in `lib/src/init/generateConf.ts` updates the matching row in `OPTIONS.md` in the same change.
 
 Update the row when `.skeleton`, `.limit`, `.document`, or a fixed `.set` default changes. Tag is the skeleton key. Type is the skeleton type, with the `.limit` values in parentheses when that call exists. Documentation is the `.document` text. Default is the fixed `confManager.set` value, or `debug` when the set value is the debug flag. Leave Default empty when the tag has no fixed default.
 

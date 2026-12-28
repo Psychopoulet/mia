@@ -7,7 +7,7 @@
     const { strictEqual, throws } = require("node:assert");
 
     // locals
-    const dialect = require("../lib/src/tools/init/sqliteDialect.ts").default;
+    const dialect = require("../lib/src/init/sqliteDialect.ts").default;
 
 // tests
 

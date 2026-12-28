@@ -7,7 +7,7 @@
     import Pluginsmanager from "node-pluginsmanager";
 
     // locals
-    import installRoot from "../installRoot";
+    import installRoot from "../tools/installRoot";
 
 // types & interfaces
 

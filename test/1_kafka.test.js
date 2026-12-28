@@ -11,9 +11,9 @@
     const kafkajs = require("kafkajs");
 
     // locals
-    const generateConf = require("../lib/src/tools/init/generateConf.ts").default;
-    const generateQueue = require("../lib/src/tools/init/generateQueue.ts").default;
-    const { closeQueue } = require("../lib/src/tools/init/generateQueue.ts");
+    const generateConf = require("../lib/src/init/generateConf.ts").default;
+    const generateQueue = require("../lib/src/init/generateQueue.ts").default;
+    const { closeQueue } = require("../lib/src/init/generateQueue.ts");
 
 // private
 

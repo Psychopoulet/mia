@@ -13,14 +13,14 @@
 
     // locals
     const authorization = require("../lib/src/api/authorization.ts").default;
-    const ensureAppDirectories = require("../lib/src/tools/init/ensureAppDirectories.ts").default;
+    const ensureAppDirectories = require("../lib/src/init/ensureAppDirectories.ts").default;
     const extractToken = require("../lib/src/tools/extractToken.ts").default;
-    const generateConf = require("../lib/src/tools/init/generateConf.ts").default;
-    const generateDatabase = require("../lib/src/tools/init/generateDatabase.ts").default;
-    const generateLogger = require("../lib/src/tools/init/generateLogger.ts").default;
-    const getRequestPath = require("../lib/src/tools/init/getRequestPath.ts").default;
+    const generateConf = require("../lib/src/init/generateConf.ts").default;
+    const generateDatabase = require("../lib/src/init/generateDatabase.ts").default;
+    const generateLogger = require("../lib/src/init/generateLogger.ts").default;
+    const getRequestPath = require("../lib/src/init/getRequestPath.ts").default;
     const Log = require("../lib/src/tools/models/Log.ts").default;
-    const generatePlugins = require("../lib/src/tools/init/generatePlugins.ts").default;
+    const generatePlugins = require("../lib/src/init/generatePlugins.ts").default;
     const { sign, verify } = require("../lib/src/tools/AuthJWT.ts");
     const Token = require("../lib/src/tools/models/Token.ts").default;
     const User = require("../lib/src/tools/models/User.ts").default;

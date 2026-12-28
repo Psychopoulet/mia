@@ -14,7 +14,7 @@
     // locals
     const startApplication = require("../lib/src/main.cts").default;
     const User = require("../lib/src/tools/models/User.ts").default;
-    const { closeQueue } = require("../lib/src/tools/init/generateQueue.ts");
+    const { closeQueue } = require("../lib/src/init/generateQueue.ts");
 
 // consts
 
