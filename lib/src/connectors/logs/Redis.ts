@@ -399,11 +399,11 @@
 
     function _host (conf: ConfManager): string {
 
-        if (!conf.has("logs.redis.host")) {
+        if (!conf.has("redis.host")) {
             return "";
         }
 
-        const host: unknown = conf.get("logs.redis.host");
+        const host: unknown = conf.get("redis.host");
 
         return "string" === typeof host ? host.trim() : "";
 
@@ -415,24 +415,24 @@
             "host": host
         };
 
-        if (conf.has("logs.redis.port")) {
-            connection.port = conf.get<number>("logs.redis.port");
+        if (conf.has("redis.port")) {
+            connection.port = conf.get<number>("redis.port");
         }
 
-        if (conf.has("logs.redis.username")) {
-            connection.username = conf.get<string>("logs.redis.username");
+        if (conf.has("redis.username")) {
+            connection.username = conf.get<string>("redis.username");
         }
 
-        if (conf.has("logs.redis.password")) {
-            connection.password = conf.get<string>("logs.redis.password");
+        if (conf.has("redis.password")) {
+            connection.password = conf.get<string>("redis.password");
         }
 
-        if (conf.has("logs.redis.db")) {
-            connection.db = conf.get<number>("logs.redis.db");
+        if (conf.has("redis.db")) {
+            connection.db = conf.get<number>("redis.db");
         }
 
-        if (conf.has("logs.redis.tls")) {
-            connection.tls = conf.get<boolean>("logs.redis.tls");
+        if (conf.has("redis.tls")) {
+            connection.tls = conf.get<boolean>("redis.tls");
         }
 
         return connection;

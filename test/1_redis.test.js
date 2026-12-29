@@ -118,9 +118,9 @@
         });
         await writeFile(join(dataDir, ".env"), [
             "port=0",
-            "logs.redis.enable=true",
-            "logs.redis.host=127.0.0.1",
-            "logs.redis.port=1"
+            "redis.enable=true",
+            "redis.host=127.0.0.1",
+            "redis.port=1"
         ].join("\n"), "utf-8");
 
     }
@@ -245,12 +245,12 @@ describe("redis log boot", () => {
 
     });
 
-    it("should omit Redis when logs.redis.enable is false even with a host", async () => {
+    it("should omit Redis when redis.enable is false even with a host", async () => {
 
         const container = await _open(join(root, "redis-off"));
 
-        container.get("conf").set("logs.redis.enable", false);
-        container.get("conf").set("logs.redis.host", "127.0.0.1");
+        container.get("conf").set("redis.enable", false);
+        container.get("conf").set("redis.host", "127.0.0.1");
         await generateLogger(container);
         strictEqual(_has(container, "LogsTransportRedis"), false);
 
@@ -260,9 +260,9 @@ describe("redis log boot", () => {
 
         const container = await _open(join(root, "redis-on"));
 
-        container.get("conf").set("logs.redis.enable", true);
-        container.get("conf").set("logs.redis.host", "127.0.0.1");
-        container.get("conf").set("logs.redis.port", 1);
+        container.get("conf").set("redis.enable", true);
+        container.get("conf").set("redis.host", "127.0.0.1");
+        container.get("conf").set("redis.port", 1);
 
         await rejects(() => {
             return generateLogger(container);
@@ -274,12 +274,12 @@ describe("redis log boot", () => {
 
     });
 
-    it("should add Redis when logs.redis.enable is true even with an empty host", async () => {
+    it("should add Redis when redis.enable is true even with an empty host", async () => {
 
         const container = await _open(join(root, "redis-empty"));
 
-        container.get("conf").set("logs.redis.enable", true);
-        container.get("conf").set("logs.redis.host", "");
+        container.get("conf").set("redis.enable", true);
+        container.get("conf").set("redis.host", "");
         await generateLogger(container);
         strictEqual(_has(container, "LogsTransportRedis"), true);
         strictEqual(_has(container, "LogsSequelizeTransport"), true);
@@ -291,8 +291,8 @@ describe("redis log boot", () => {
         const container = await _open(join(root, "redis-only"));
 
         container.get("conf").set("logs.sql.enable", false);
-        container.get("conf").set("logs.redis.enable", true);
-        container.get("conf").set("logs.redis.host", "");
+        container.get("conf").set("redis.enable", true);
+        container.get("conf").set("redis.host", "");
         await generateLogger(container);
         strictEqual(_has(container, "LogsTransportRedis"), true);
         strictEqual(_has(container, "LogsSequelizeTransport"), false);
