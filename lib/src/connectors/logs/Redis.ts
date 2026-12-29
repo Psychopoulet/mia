@@ -27,7 +27,7 @@
         "meta": object | null;
     }
 
-    export interface iRedisLogsConnection {
+    export interface iRedisConnection {
         "host": string;
         "port"?: number;
         "username"?: string;
@@ -350,7 +350,7 @@
 
     }
 
-    function _redisEndpoint (connection: iRedisLogsConnection, host: string): URL {
+    function _redisEndpoint (connection: iRedisConnection, host: string): URL {
 
         const url: URL = new URL("redis://placeholder");
 
@@ -369,7 +369,7 @@
 
     }
 
-    function _redisAuth (url: URL, connection: iRedisLogsConnection): void {
+    function _redisAuth (url: URL, connection: iRedisConnection): void {
 
         if ("string" === typeof connection.username && "" !== connection.username) {
             url.username = connection.username;
@@ -381,7 +381,7 @@
 
     }
 
-    function _redisUrl (connection: iRedisLogsConnection): string {
+    function _redisUrl (connection: iRedisConnection): string {
 
         const host: string = connection.host.trim();
 
@@ -409,9 +409,9 @@
 
     }
 
-    function _connection (conf: ConfManager, host: string): iRedisLogsConnection {
+    function _connection (conf: ConfManager, host: string): iRedisConnection {
 
-        const connection: iRedisLogsConnection = {
+        const connection: iRedisConnection = {
             "host": host
         };
 
@@ -439,7 +439,7 @@
 
     }
 
-    function _createClient (connection: iRedisLogsConnection): RedisClient {
+    function _createClient (connection: iRedisConnection): RedisClient {
 
         return new RedisClient(_redisUrl(connection), {
             "autoReconnect": false

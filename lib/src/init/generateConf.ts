@@ -95,7 +95,7 @@ export default function generateConf (container: ContainerPattern): Promise<void
                     "redis",
                     "none"
                 ])
-                .document("events.queue-type", "Event queue type: websocket, kafka, or none")
+                .document("events.queue-type", "Event queue type: websocket, kafka, redis, or none")
 
                 .skeleton("events.kafka", "object")
                 .document("events.kafka", "Kafka event transport")
