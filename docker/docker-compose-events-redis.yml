@@ -1,0 +1,75 @@
+name: mia-test-events-redis
+
+include:
+  - docker-compose-basics.yml
+
+services:
+
+  mia:
+    environment:
+      socket-url: '"wss://sockets.localhost:8000"'
+      events.queue-type: "redis"
+      redis.host: "redis"
+      redis.port: "6379"
+      redis.username: "default"
+      redis.password: "mia"
+      redis.db: "0"
+      redis.tls: "true"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  nginx:
+    depends_on:
+      redis-client:
+        condition: service_healthy
+
+  redis-client:
+    image: oven/bun:1.4.5-alpine
+    working_dir: /app
+    command: ["sh", "-c", "apk add --no-cache curl && bun index.ts"]
+    environment:
+      REDIS_URL: "rediss://default:mia@redis:6379/0"
+      NODE_EXTRA_CA_CERTS: "/certs/ca.crt"
+    volumes:
+      - ./redis:/app
+      - certs:/certs:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sS -o /dev/null http://127.0.0.1:8001/"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+    depends_on:
+      certs:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  redis:
+    image: redis:8-alpine
+    command:
+      - redis-server
+      - --requirepass
+      - mia
+      - --port
+      - "0"
+      - --tls-port
+      - "6379"
+      - --tls-cert-file
+      - /certs/server.crt
+      - --tls-key-file
+      - /certs/server.key
+      - --tls-ca-cert-file
+      - /certs/ca.crt
+      - --tls-auth-clients
+      - "no"
+    volumes:
+      - certs:/certs:ro
+    healthcheck:
+      test: ["CMD", "redis-cli", "--tls", "--cacert", "/certs/ca.crt", "--no-auth-warning", "-a", "mia", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    depends_on:
+      certs:
+        condition: service_completed_successfully

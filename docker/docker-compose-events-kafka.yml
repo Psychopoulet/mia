@@ -1,4 +1,4 @@
-name: mia-test-events
+name: mia-test-events-kafka
 
 include:
   - docker-compose-basics.yml
