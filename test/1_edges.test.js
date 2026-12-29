@@ -167,13 +167,26 @@ describe("host edges", () => {
 
     });
 
+    it("should load redis as an event queue type", async () => {
+
+        const directory = join(root, "events-redis");
+        const container = _container(directory);
+
+        await ensureAppDirectories(container);
+        await writeFile(join(directory, ".env"), "events.queue-type=redis\n", "utf-8");
+        await generateConf(container);
+
+        strictEqual(container.get("conf").get("events.queue-type"), "redis");
+
+    });
+
     it("should reject an unknown event queue type", async () => {
 
         const directory = join(root, "events-invalid");
         const container = _container(directory);
 
         await ensureAppDirectories(container);
-        await writeFile(join(directory, ".env"), "events.queue-type=redis\n", "utf-8");
+        await writeFile(join(directory, ".env"), "events.queue-type=amqp\n", "utf-8");
 
         await rejects(() => {
             return generateConf(container);
