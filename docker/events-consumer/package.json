@@ -1,5 +1,5 @@
 {
-    "name": "mia-kafka-client",
+    "name": "mia-events-consumer",
     "private": true,
     "type": "module",
     "dependencies": {
