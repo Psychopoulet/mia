@@ -66,23 +66,19 @@ export default function generateConf (container: ContainerPattern): Promise<void
                 .skeleton("logs.redis", "object")
                 .document("logs.redis", "Redis log transport")
                     .skeleton("logs.redis.enable", "boolean")
-                    .document("logs.redis.enable", "Write logs to Redis");
-
-        confManager
-            .skeleton("redis", "object")
-            .document("redis", "Redis configuration")
-                .skeleton("redis.host", "string")
-                .document("redis.host", "Redis host")
-                .skeleton("redis.port", "integer")
-                .document("redis.port", "Redis port")
-                .skeleton("redis.username", "string")
-                .document("redis.username", "Redis username")
-                .skeleton("redis.password", "string")
-                .document("redis.password", "Redis password")
-                .skeleton("redis.db", "integer")
-                .document("redis.db", "Redis database index")
-                .skeleton("redis.tls", "boolean")
-                .document("redis.tls", "Use TLS for the Redis connection");
+                    .document("logs.redis.enable", "Write logs to Redis")
+                    .skeleton("logs.redis.host", "string")
+                    .document("logs.redis.host", "Redis host")
+                    .skeleton("logs.redis.port", "integer")
+                    .document("logs.redis.port", "Redis port")
+                    .skeleton("logs.redis.username", "string")
+                    .document("logs.redis.username", "Redis username")
+                    .skeleton("logs.redis.password", "string")
+                    .document("logs.redis.password", "Redis password")
+                    .skeleton("logs.redis.db", "integer")
+                    .document("logs.redis.db", "Redis database index")
+                    .skeleton("logs.redis.tls", "boolean")
+                    .document("logs.redis.tls", "Use TLS for the Redis connection");
 
         confManager
             .skeleton("events", "object")
@@ -104,7 +100,22 @@ export default function generateConf (container: ContainerPattern): Promise<void
                     .skeleton("events.kafka.client-id", "string")
                     .document("events.kafka.client-id", "Kafka client identifier")
                     .skeleton("events.kafka.tls", "boolean")
-                    .document("events.kafka.tls", "Use TLS for the Kafka connection");
+                    .document("events.kafka.tls", "Use TLS for the Kafka connection")
+
+                .skeleton("events.redis", "object")
+                .document("events.redis", "Redis event transport")
+                    .skeleton("events.redis.host", "string")
+                    .document("events.redis.host", "Redis host")
+                    .skeleton("events.redis.port", "integer")
+                    .document("events.redis.port", "Redis port")
+                    .skeleton("events.redis.username", "string")
+                    .document("events.redis.username", "Redis username")
+                    .skeleton("events.redis.password", "string")
+                    .document("events.redis.password", "Redis password")
+                    .skeleton("events.redis.db", "integer")
+                    .document("events.redis.db", "Redis database index")
+                    .skeleton("events.redis.tls", "boolean")
+                    .document("events.redis.tls", "Use TLS for the Redis connection");
 
     const envFile: string = join(container.get<string>("data-directory"), ".env");
 

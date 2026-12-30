@@ -26,11 +26,11 @@
 
     function _host (conf: ConfManager): string {
 
-        if (!conf.has("redis.host")) {
+        if (!conf.has("events.redis.host")) {
             throw new Error("Redis host is missing");
         }
 
-        const host: unknown = conf.get("redis.host");
+        const host: unknown = conf.get("events.redis.host");
 
         return "string" === typeof host ? host.trim() : "";
 
@@ -42,24 +42,24 @@
             "host": host
         };
 
-        if (conf.has("redis.port")) {
-            connection.port = conf.get<number>("redis.port");
+        if (conf.has("events.redis.port")) {
+            connection.port = conf.get<number>("events.redis.port");
         }
 
-        if (conf.has("redis.username")) {
-            connection.username = conf.get<string>("redis.username");
+        if (conf.has("events.redis.username")) {
+            connection.username = conf.get<string>("events.redis.username");
         }
 
-        if (conf.has("redis.password")) {
-            connection.password = conf.get<string>("redis.password");
+        if (conf.has("events.redis.password")) {
+            connection.password = conf.get<string>("events.redis.password");
         }
 
-        if (conf.has("redis.db")) {
-            connection.db = conf.get<number>("redis.db");
+        if (conf.has("events.redis.db")) {
+            connection.db = conf.get<number>("events.redis.db");
         }
 
-        if (conf.has("redis.tls")) {
-            connection.tls = conf.get<boolean>("redis.tls");
+        if (conf.has("events.redis.tls")) {
+            connection.tls = conf.get<boolean>("events.redis.tls");
         }
 
         return connection;

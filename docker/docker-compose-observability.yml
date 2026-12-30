@@ -10,13 +10,13 @@ services:
 
   mia:
     environment:
-      redis.enable: "true"
-      redis.host: "redis"
-      redis.port: "6379"
-      redis.username: "default"
-      redis.password: "mia"
-      redis.db: "0"
-      redis.tls: "true"
+      logs.redis.enable: "true"
+      logs.redis.host: "redis"
+      logs.redis.port: "6379"
+      logs.redis.username: "default"
+      logs.redis.password: "mia"
+      logs.redis.db: "0"
+      logs.redis.tls: "true"
     depends_on:
       redis:
         condition: service_healthy

@@ -126,7 +126,7 @@
     function _redis (settings) {
 
         const container = _container({
-            "redis.host": "127.0.0.1",
+            "logs.redis.host": "127.0.0.1",
             ...settings
         });
 
@@ -334,7 +334,7 @@ describe("log transports", () => {
         [
             {},
             {
-                "redis.host": 42
+                "logs.redis.host": 42
             }
         ].forEach((settings) => {
 

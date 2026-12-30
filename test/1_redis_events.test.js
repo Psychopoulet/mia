@@ -117,7 +117,7 @@ describe("redis events", () => {
         }, /Redis host is missing/);
         strictEqual(container.has("events-queue"), false);
 
-        container.get("conf").set("redis.host", "   ");
+        container.get("conf").set("events.redis.host", "   ");
 
         await rejects(() => {
             return generateQueue(container);
@@ -131,12 +131,12 @@ describe("redis events", () => {
         const container = await _container(join(root, "on"));
 
         container.get("conf").set("events.queue-type", "redis");
-        container.get("conf").set("redis.host", "redis");
-        container.get("conf").set("redis.port", 6379);
-        container.get("conf").set("redis.username", "default");
-        container.get("conf").set("redis.password", "mia");
-        container.get("conf").set("redis.db", 0);
-        container.get("conf").set("redis.tls", true);
+        container.get("conf").set("events.redis.host", "redis");
+        container.get("conf").set("events.redis.port", 6379);
+        container.get("conf").set("events.redis.username", "default");
+        container.get("conf").set("events.redis.password", "mia");
+        container.get("conf").set("events.redis.db", 0);
+        container.get("conf").set("events.redis.tls", true);
         container.set("plugins-manager", {
             "socketMiddleware": () => {
                 return undefined;
@@ -164,7 +164,7 @@ describe("redis events", () => {
         const container = await _container(join(root, "ping"));
 
         container.get("conf").set("events.queue-type", "redis");
-        container.get("conf").set("redis.host", "redis");
+        container.get("conf").set("events.redis.host", "redis");
         container.set("plugins-manager", {
             "socketMiddleware": () => {
                 return undefined;

@@ -119,8 +119,8 @@
         await writeFile(join(dataDir, ".env"), [
             "port=0",
             "logs.redis.enable=true",
-            "redis.host=127.0.0.1",
-            "redis.port=1"
+            "logs.redis.host=127.0.0.1",
+            "logs.redis.port=1"
         ].join("\n"), "utf-8");
 
     }
@@ -250,7 +250,7 @@ describe("redis log boot", () => {
         const container = await _open(join(root, "redis-off"));
 
         container.get("conf").set("logs.redis.enable", false);
-        container.get("conf").set("redis.host", "127.0.0.1");
+        container.get("conf").set("logs.redis.host", "127.0.0.1");
         await generateLogger(container);
         strictEqual(_has(container, "LogsTransportRedis"), false);
 
@@ -261,8 +261,8 @@ describe("redis log boot", () => {
         const container = await _open(join(root, "redis-on"));
 
         container.get("conf").set("logs.redis.enable", true);
-        container.get("conf").set("redis.host", "127.0.0.1");
-        container.get("conf").set("redis.port", 1);
+        container.get("conf").set("logs.redis.host", "127.0.0.1");
+        container.get("conf").set("logs.redis.port", 1);
 
         await rejects(() => {
             return generateLogger(container);
@@ -279,7 +279,7 @@ describe("redis log boot", () => {
         const container = await _open(join(root, "redis-empty"));
 
         container.get("conf").set("logs.redis.enable", true);
-        container.get("conf").set("redis.host", "");
+        container.get("conf").set("logs.redis.host", "");
         await generateLogger(container);
         strictEqual(_has(container, "LogsTransportRedis"), true);
         strictEqual(_has(container, "LogsSequelizeTransport"), true);
@@ -292,7 +292,7 @@ describe("redis log boot", () => {
 
         container.get("conf").set("logs.sql.enable", false);
         container.get("conf").set("logs.redis.enable", true);
-        container.get("conf").set("redis.host", "");
+        container.get("conf").set("logs.redis.host", "");
         await generateLogger(container);
         strictEqual(_has(container, "LogsTransportRedis"), true);
         strictEqual(_has(container, "LogsSequelizeTransport"), false);

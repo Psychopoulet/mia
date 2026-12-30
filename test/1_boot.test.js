@@ -485,7 +485,7 @@ describe("application boot", () => {
         await mkdir(join(root, "mia", "plugins"), {
             "recursive": true
         });
-        await writeFile(join(dataDir, ".env"), "port=0\nevents.queue-type=redis\nredis.host=127.0.0.1\n", "utf-8");
+        await writeFile(join(dataDir, ".env"), "port=0\nevents.queue-type=redis\nevents.redis.host=127.0.0.1\n", "utf-8");
 
         _useHome(root);
 

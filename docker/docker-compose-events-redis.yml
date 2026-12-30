@@ -9,12 +9,12 @@ services:
     environment:
       socket-url: '"wss://sockets.localhost:8000"'
       events.queue-type: "redis"
-      redis.host: "redis"
-      redis.port: "6379"
-      redis.username: "default"
-      redis.password: "mia"
-      redis.db: "0"
-      redis.tls: "true"
+      events.redis.host: "redis"
+      events.redis.port: "6379"
+      events.redis.username: "default"
+      events.redis.password: "mia"
+      events.redis.db: "0"
+      events.redis.tls: "true"
     depends_on:
       redis:
         condition: service_healthy
