@@ -27,7 +27,7 @@
         "meta": object | null;
     }
 
-    export interface iRedisLogsConnection {
+    export interface iRedisConnection {
         "host": string;
         "port"?: number;
         "username"?: string;
@@ -350,7 +350,7 @@
 
     }
 
-    function _redisEndpoint (connection: iRedisLogsConnection, host: string): URL {
+    function _redisEndpoint (connection: iRedisConnection, host: string): URL {
 
         const url: URL = new URL("redis://placeholder");
 
@@ -369,7 +369,7 @@
 
     }
 
-    function _redisAuth (url: URL, connection: iRedisLogsConnection): void {
+    function _redisAuth (url: URL, connection: iRedisConnection): void {
 
         if ("string" === typeof connection.username && "" !== connection.username) {
             url.username = connection.username;
@@ -381,7 +381,7 @@
 
     }
 
-    function _redisUrl (connection: iRedisLogsConnection): string {
+    function _redisUrl (connection: iRedisConnection): string {
 
         const host: string = connection.host.trim();
 
@@ -399,47 +399,47 @@
 
     function _host (conf: ConfManager): string {
 
-        if (!conf.has("logs.redis.host")) {
+        if (!conf.has("redis.host")) {
             return "";
         }
 
-        const host: unknown = conf.get("logs.redis.host");
+        const host: unknown = conf.get("redis.host");
 
         return "string" === typeof host ? host.trim() : "";
 
     }
 
-    function _connection (conf: ConfManager, host: string): iRedisLogsConnection {
+    function _connection (conf: ConfManager, host: string): iRedisConnection {
 
-        const connection: iRedisLogsConnection = {
+        const connection: iRedisConnection = {
             "host": host
         };
 
-        if (conf.has("logs.redis.port")) {
-            connection.port = conf.get<number>("logs.redis.port");
+        if (conf.has("redis.port")) {
+            connection.port = conf.get<number>("redis.port");
         }
 
-        if (conf.has("logs.redis.username")) {
-            connection.username = conf.get<string>("logs.redis.username");
+        if (conf.has("redis.username")) {
+            connection.username = conf.get<string>("redis.username");
         }
 
-        if (conf.has("logs.redis.password")) {
-            connection.password = conf.get<string>("logs.redis.password");
+        if (conf.has("redis.password")) {
+            connection.password = conf.get<string>("redis.password");
         }
 
-        if (conf.has("logs.redis.db")) {
-            connection.db = conf.get<number>("logs.redis.db");
+        if (conf.has("redis.db")) {
+            connection.db = conf.get<number>("redis.db");
         }
 
-        if (conf.has("logs.redis.tls")) {
-            connection.tls = conf.get<boolean>("logs.redis.tls");
+        if (conf.has("redis.tls")) {
+            connection.tls = conf.get<boolean>("redis.tls");
         }
 
         return connection;
 
     }
 
-    function _createClient (connection: iRedisLogsConnection): RedisClient {
+    function _createClient (connection: iRedisConnection): RedisClient {
 
         return new RedisClient(_redisUrl(connection), {
             "autoReconnect": false

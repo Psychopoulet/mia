@@ -6,6 +6,7 @@
     import type Pluginsmanager from "node-pluginsmanager";
     import type { Producer } from "kafkajs";
     import type { WebSocketServer } from "ws";
+    import type { RedisClientType } from "redis";
 
 // private
 
@@ -34,6 +35,17 @@ export default async function generateQueue (container: ContainerPattern): Promi
         });
 
     }
+    else if ("redis" === _queueType) {
+
+        const generateRedisQueue = (await import("../connectors/queue/redis")).default;
+
+        return generateRedisQueue(container).then(() => {
+
+            container.get<Pluginsmanager>("plugins-manager").socketMiddleware(container.get<RedisClientType>("events-queue"));
+
+        });
+
+    }
     else if ("websocket" === _queueType) {
 
         const generateWebsocketQueue = (await import("../connectors/queue/websocket")).default;
@@ -57,6 +69,13 @@ export async function closeQueue (): Promise<void> {
         const closeKafkaQueue = (await import("../connectors/queue/kafka")).closeQueue;
 
         return closeKafkaQueue();
+
+    }
+    else if ("redis" === _queueType) {
+
+        const closeRedisQueue = (await import("../connectors/queue/redis")).closeQueue;
+
+        return closeRedisQueue();
 
     }
     else if ("websocket" === _queueType) {

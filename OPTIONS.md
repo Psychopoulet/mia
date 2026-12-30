@@ -17,14 +17,14 @@
 | logs.console.enable | boolean | Write logs to the console | debug |
 | logs.redis | object | Redis log transport | |
 | logs.redis.enable | boolean | Write logs to Redis | false |
-| logs.redis.host | string | Redis host | |
-| logs.redis.port | integer | Redis port | |
-| logs.redis.username | string | Redis username | |
-| logs.redis.password | string | Redis password | |
-| logs.redis.db | integer | Redis database index | |
-| logs.redis.tls | boolean | Use TLS for the Redis connection | |
+| redis.host | string | Redis host | |
+| redis.port | integer | Redis port | |
+| redis.username | string | Redis username | |
+| redis.password | string | Redis password | |
+| redis.db | integer | Redis database index | |
+| redis.tls | boolean | Use TLS for the Redis connection | |
 | events | object | Event transports | |
-| events.queue-type | string | Event queue type: websocket, kafka, or none | websocket |
+| events.queue-type | string | Event queue type: websocket, kafka, redis, or none | websocket |
 | events.kafka | object | Kafka event transport | |
 | events.kafka.brokers | string | Kafka broker list | |
 | events.kafka.client-id | string | Kafka client identifier | |
