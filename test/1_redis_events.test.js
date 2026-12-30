@@ -44,13 +44,14 @@
 
     }
 
-    function _stubRedis (run) {
+    function _stubRedis (run, pingReply) {
 
         const calls = {
             "close": 0,
             "connect": 0,
             "ping": 0
         };
+        const reply = "string" === typeof pingReply ? pingReply : "PONG";
 
         RedisClient.prototype.connect = () => {
             calls.connect += 1;
@@ -58,7 +59,7 @@
         };
         RedisClient.prototype.ping = () => {
             calls.ping += 1;
-            return Promise.resolve("PONG");
+            return Promise.resolve(reply);
         };
         RedisClient.prototype.close = () => {
             calls.close += 1;
@@ -132,6 +133,9 @@ describe("redis events", () => {
         container.get("conf").set("events.queue-type", "redis");
         container.get("conf").set("redis.host", "redis");
         container.get("conf").set("redis.port", 6379);
+        container.get("conf").set("redis.username", "default");
+        container.get("conf").set("redis.password", "mia");
+        container.get("conf").set("redis.db", 0);
         container.get("conf").set("redis.tls", true);
         container.set("plugins-manager", {
             "socketMiddleware": () => {
@@ -152,6 +156,32 @@ describe("redis events", () => {
             strictEqual(calls.close, 1);
 
         });
+
+    });
+
+    it("should fail when Redis PING does not answer PONG", async () => {
+
+        const container = await _container(join(root, "ping"));
+
+        container.get("conf").set("events.queue-type", "redis");
+        container.get("conf").set("redis.host", "redis");
+        container.set("plugins-manager", {
+            "socketMiddleware": () => {
+                return undefined;
+            }
+        });
+
+        await _stubRedis(async (calls) => {
+
+            await rejects(() => {
+                return generateQueue(container);
+            }, /Redis PING failed/);
+            strictEqual(calls.connect, 1);
+            strictEqual(calls.ping, 1);
+            strictEqual(calls.close, 1);
+            strictEqual(container.has("events-queue"), false);
+
+        }, "NOPE");
 
     });
 
