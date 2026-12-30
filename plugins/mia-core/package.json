@@ -1,6 +1,6 @@
 {
   "name": "mia-core",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "MIA - easy IOT.",
   "type": "commonjs",
   "typings": "./lib/src/main.cts",
