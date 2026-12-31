@@ -205,10 +205,10 @@ export default class ModalPluginOperation extends React.Component<iPropsNode, iS
             { this.state.error && <ModalFooter>
 
                 <Button type="button"
-                    variant="danger" outline icon="times" block
+                    variant="danger" outline block
                     onClick={ this._handleClose }
                 >
-                    Add plugin
+                    Close
                 </Button>
 
             </ModalFooter> }

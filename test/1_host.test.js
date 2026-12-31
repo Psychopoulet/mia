@@ -16,7 +16,7 @@
     const extractToken = require("../lib/src/tools/extractToken.ts").default;
     const { sign, verify } = require("../lib/src/tools/AuthJWT.ts");
     const authorization = require("../lib/src/api/authorization.ts").default;
-    const generateDatabase = require("../lib/src/tools/init/generateDatabase.ts").default;
+    const generateDatabase = require("../lib/src/init/generateDatabase.ts").default;
     const Log = require("../lib/src/tools/models/Log.ts").default;
     const Token = require("../lib/src/tools/models/Token.ts").default;
     const User = require("../lib/src/tools/models/User.ts").default;

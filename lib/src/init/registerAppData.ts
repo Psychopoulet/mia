@@ -5,8 +5,8 @@
     import { join } from "node:path";
 
     // locals
-    import appHome from "../appHome";
-    import installRoot from "../installRoot";
+    import appHome from "../tools/appHome";
+    import installRoot from "../tools/installRoot";
 
 // types & interfaces
 
@@ -81,9 +81,10 @@ export default function registerAppData (container: ContainerPattern): Promise<v
 
             .document("database", "The application's orm (Sequelize)");
 
-        // server socket
+        // web server
+
         container
-            .document("server-socket", "The application's server websocket");
+            .document("web-server", "The application's web server (needed for the websocket connector)");
 
     });
 

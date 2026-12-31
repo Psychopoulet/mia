@@ -1,0 +1,169 @@
+name: mia-test-observability
+
+include:
+  - docker-compose-basics.yml
+
+volumes:
+  elasticsearch:
+
+services:
+
+  mia:
+    environment:
+      logs.redis.enable: "true"
+      logs.redis.host: "redis"
+      logs.redis.port: "6379"
+      logs.redis.username: "default"
+      logs.redis.password: "mia"
+      logs.redis.db: "0"
+      logs.redis.tls: "true"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  nginx:
+    depends_on:
+      kibana:
+        condition: service_healthy
+
+  redis:
+    image: redis:8-alpine
+    command:
+      - redis-server
+      - --requirepass
+      - mia
+      - --port
+      - "0"
+      - --tls-port
+      - "6379"
+      - --tls-cert-file
+      - /certs/server.crt
+      - --tls-key-file
+      - /certs/server.key
+      - --tls-ca-cert-file
+      - /certs/ca.crt
+      - --tls-auth-clients
+      - "no"
+    volumes:
+      - certs:/certs:ro
+    healthcheck:
+      test: ["CMD", "redis-cli", "--tls", "--cacert", "/certs/ca.crt", "--no-auth-warning", "-a", "mia", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    depends_on:
+      certs:
+        condition: service_completed_successfully
+
+  elasticsearch:
+    image: elasticsearch:9.5.7
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      xpack.security.http.ssl.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+    volumes:
+      - elasticsearch:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl --silent --fail 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s'"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 20s
+
+  redis-to-elastic:
+    image: oven/bun:1.4.5-alpine
+    working_dir: /app
+    command: ["bun", "index.ts"]
+    environment:
+      REDIS_URL: "rediss://default:mia@redis:6379/0"
+      ELASTICSEARCH_URL: "http://elasticsearch:9200"
+      NODE_EXTRA_CA_CERTS: "/certs/ca.crt"
+    volumes:
+      - ./redis-to-elastic:/app:ro
+      - certs:/certs:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+
+  kibana:
+    image: kibana:9.5.7
+    environment:
+      ELASTICSEARCH_HOSTS: "http://elasticsearch:9200"
+      SERVER_PUBLICBASEURL: "https://monitoring.localhost:8000"
+      XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY: "mia-test-stack-not-a-secret-0001"
+      STATUS_ALLOWANONYMOUS: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:5601/api/status"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+
+  metricbeat:
+    image: elastic/metricbeat:9.5.7
+    user: root
+    command: ["-e", "--strict.perms=false", "-E", "http.enabled=true"]
+    volumes:
+      - ./metricbeat/metricbeat.yml:/usr/share/metricbeat/metricbeat.yml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:5066/"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      kibana:
+        condition: service_healthy
+
+  heartbeat:
+    image: elastic/heartbeat:9.5.7
+    command: ["-e", "--strict.perms=false", "-E", "http.enabled=true"]
+    volumes:
+      - ./heartbeat/heartbeat.yml:/usr/share/heartbeat/heartbeat.yml:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:5066/"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+
+  logstash:
+    image: logstash:9.5.7
+    environment:
+      LS_JAVA_OPTS: "-Xms256m -Xmx256m"
+    volumes:
+      - ./logstash/pipeline:/usr/share/logstash/pipeline:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9600/"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+
+  filebeat:
+    image: elastic/filebeat:9.5.7
+    user: root
+    command: ["-e", "--strict.perms=false", "-E", "http.enabled=true"]
+    volumes:
+      - ./filebeat/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:5066/"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+    depends_on:
+      logstash:
+        condition: service_healthy

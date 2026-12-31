@@ -26,7 +26,7 @@ RUN apk add --no-cache vlc
 RUN sed -i 's/geteuid/getppid/' /usr/bin/vlc
 
 # install packages
-RUN bun run install-prod
+RUN bun install --production
 
 # force plugins compilation for this platform
 RUN bun ./build/checkInstalls.js

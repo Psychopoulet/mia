@@ -131,6 +131,7 @@
             "app.name": "mia-core",
             "app.version": "1.0.0",
             "app.description": "MIA core plugin — authentication, plugin lifecycle, and the main web UI.",
+            "db-logs-type": "sql",
             "conf": {
                 "get": () => {
                     return "test-secret";
@@ -139,8 +140,14 @@
         };
 
         return {
+            "delete": (key) => {
+                delete store[key];
+            },
             "get": (key) => {
                 return store[key];
+            },
+            "has": (key) => {
+                return Object.hasOwn(store, key);
             },
             "set": (key, value) => {
                 store[key] = value;

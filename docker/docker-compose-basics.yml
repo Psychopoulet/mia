@@ -1,0 +1,60 @@
+volumes:
+  certs:
+
+services:
+
+  mia:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    environment:
+      port: "8000"
+      debug: "false"
+      tray-enable: "false"
+      auth-access-token: "test-stack-token"
+      logs.file.enable: "false"
+      logs.sql.enable: "false"
+      logs.console.enable: "false"
+      NODE_EXTRA_CA_CERTS: "/certs/ca.crt"
+    volumes:
+      - certs:/certs:ro
+    depends_on:
+      certs:
+        condition: service_completed_successfully
+
+  certs:
+    image: alpine/openssl
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        cd /certs
+        if [ -f ca.crt ] && [ -f ca.key ] && [ -f server.crt ] && [ -f server.key ]; then
+          exit 0
+        fi
+        openssl req -x509 -newkey rsa:2048 -nodes -days 365 -subj "/CN=mia-test-stack-ca" -keyout ca.key -out ca.crt
+        openssl req -newkey rsa:2048 -nodes -subj "/CN=redis" -keyout server.key -out server.csr
+        printf "subjectAltName=DNS:redis,DNS:localhost,DNS:monitoring.localhost,DNS:kafka,DNS:sockets.localhost,IP:127.0.0.1\n" > san.ext
+        openssl x509 -req -days 365 -in server.csr -CA ca.crt -CAkey ca.key -CAcreateserial -extfile san.ext -out server.crt
+        chmod 644 server.key
+        cat server.key server.crt > kafka.pem
+    volumes:
+      - certs:/certs
+
+  nginx:
+    image: nginx:alpine
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - certs:/certs:ro
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -kfsS https://127.0.0.1:8000/ -H 'Host: localhost'"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+    depends_on:
+      certs:
+        condition: service_completed_successfully
+      mia:
+        condition: service_healthy

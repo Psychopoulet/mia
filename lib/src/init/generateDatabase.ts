@@ -9,9 +9,9 @@
 
     // locals
     import sqliteDialect from "./sqliteDialect";
-    import User, { registerUser } from "../models/User";
-    import { registerLog } from "../models/Log";
-    import { registerToken } from "../models/Token";
+    import User, { registerUser } from "../tools/models/User";
+    import { registerLog } from "../tools/models/Log";
+    import { registerToken } from "../tools/models/Token";
 
 // types & interfaces
 

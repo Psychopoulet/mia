@@ -13,14 +13,14 @@
 
     // locals
     const authorization = require("../lib/src/api/authorization.ts").default;
-    const ensureAppDirectories = require("../lib/src/tools/init/ensureAppDirectories.ts").default;
+    const ensureAppDirectories = require("../lib/src/init/ensureAppDirectories.ts").default;
     const extractToken = require("../lib/src/tools/extractToken.ts").default;
-    const generateConf = require("../lib/src/tools/init/generateConf.ts").default;
-    const generateDatabase = require("../lib/src/tools/init/generateDatabase.ts").default;
-    const generateLogger = require("../lib/src/tools/init/generateLogger.ts").default;
-    const getRequestPath = require("../lib/src/tools/init/getRequestPath.ts").default;
+    const generateConf = require("../lib/src/init/generateConf.ts").default;
+    const generateDatabase = require("../lib/src/init/generateDatabase.ts").default;
+    const generateLogger = require("../lib/src/init/generateLogger.ts").default;
+    const getRequestPath = require("../lib/src/init/getRequestPath.ts").default;
     const Log = require("../lib/src/tools/models/Log.ts").default;
-    const managePlugins = require("../lib/src/tools/init/managePlugins.ts").default;
+    const generatePlugins = require("../lib/src/init/generatePlugins.ts").default;
     const { sign, verify } = require("../lib/src/tools/AuthJWT.ts");
     const Token = require("../lib/src/tools/models/Token.ts").default;
     const User = require("../lib/src/tools/models/User.ts").default;
@@ -126,7 +126,7 @@ describe("host edges", () => {
 
         try {
             await generateConf(container);
-            strictEqual(container.get("conf").get("tray-enable"), true);
+            strictEqual(container.get("conf").get("tray-enable"), false);
         }
         finally {
 
@@ -150,6 +150,47 @@ describe("host edges", () => {
         strictEqual(container.get("conf").get("port"), 8000);
         strictEqual(container.get("conf").get("debug"), false);
         strictEqual(0 < String(container.get("conf").get("auth-access-token")).length, true);
+        strictEqual(container.get("conf").get("events.queue-type"), "websocket");
+
+    });
+
+    it("should load event transport flags from the env file", async () => {
+
+        const directory = join(root, "events");
+        const container = _container(directory);
+
+        await ensureAppDirectories(container);
+        await writeFile(join(directory, ".env"), "events.queue-type=kafka\n", "utf-8");
+        await generateConf(container);
+
+        strictEqual(container.get("conf").get("events.queue-type"), "kafka");
+
+    });
+
+    it("should load redis as an event queue type", async () => {
+
+        const directory = join(root, "events-redis");
+        const container = _container(directory);
+
+        await ensureAppDirectories(container);
+        await writeFile(join(directory, ".env"), "events.queue-type=redis\n", "utf-8");
+        await generateConf(container);
+
+        strictEqual(container.get("conf").get("events.queue-type"), "redis");
+
+    });
+
+    it("should reject an unknown event queue type", async () => {
+
+        const directory = join(root, "events-invalid");
+        const container = _container(directory);
+
+        await ensureAppDirectories(container);
+        await writeFile(join(directory, ".env"), "events.queue-type=amqp\n", "utf-8");
+
+        await rejects(() => {
+            return generateConf(container);
+        }, /does not correspond to the limits/);
 
     });
 
@@ -184,7 +225,7 @@ describe("host edges", () => {
         const log = container.get("log");
 
         await ensureAppDirectories(container);
-        await managePlugins(container).catch(() => {
+        await generatePlugins(container).catch(() => {
             return null;
         });
 
@@ -305,10 +346,11 @@ describe("host edges", () => {
         await generateDatabase(container);
         container.get("conf").set("debug", false);
         container.get("conf").set("port", 8000);
-        generateLogger(container);
+        container.get("conf").set("logs.sql.enable", true);
+        await generateLogger(container);
 
         const transport = container.get("log").transports.find((item) => {
-            return "SequelizeTransport" === item.constructor.name;
+            return "LogsSequelizeTransport" === item.constructor.name;
         });
 
         await new Promise((resolve) => {

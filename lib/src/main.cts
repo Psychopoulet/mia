@@ -10,14 +10,15 @@
     import ContainerPattern from "node-containerpattern";
 
     // locals
-    import registerAppData from "./tools/init/registerAppData";
-    import ensureAppDirectories from "./tools/init/ensureAppDirectories";
-    import generateConf from "./tools/init/generateConf";
-    import generateDatabase from "./tools/init/generateDatabase";
-    import generateLogger from "./tools/init/generateLogger";
-    import managePlugins from "./tools/init/managePlugins";
-    import generateServer from "./tools/init/generateServer";
-    import generateSystray from "./tools/init/generateSystray";
+    import registerAppData from "./init/registerAppData";
+    import ensureAppDirectories from "./init/ensureAppDirectories";
+    import generateConf from "./init/generateConf";
+    import generateDatabase from "./init/generateDatabase";
+    import generateLogger, { closeLogs } from "./init/generateLogger";
+    import generateQueue, { closeQueue } from "./init/generateQueue";
+    import generatePlugins, { initPlugins } from "./init/generatePlugins";
+    import generateServer, { listenServer } from "./init/generateServer";
+    import generateSystray from "./init/generateSystray";
 
 // types & interfaces
 
@@ -27,7 +28,7 @@
     import type { Sequelize } from "sequelize";
 
     // locals
-    import type { iLogger } from "./tools/init/generateLogger";
+    import type { iLogger } from "./init/generateLogger";
 
 // consts
 
@@ -75,7 +76,7 @@ export default function startApplication (): Promise<void> {
 
     // generate advanced logger
 
-    }).then((): void => {
+    }).then((): Promise<void> => {
 
         return generateLogger(container);
 
@@ -98,17 +99,37 @@ export default function startApplication (): Promise<void> {
             log.debug("database file : " + container.get<string>("database-file"));
         }
 
+        log.debug("events queue type : " + conf.get<string>("events.queue-type"));
+
     // load plugins
 
     }).then((): Promise<void> => {
 
-        return managePlugins(container);
+        return generatePlugins(container);
 
     // create server
 
     }).then((): Promise<void> => {
 
         return generateServer(container);
+
+    // create event queue
+
+    }).then((): Promise<void> => {
+
+        return generateQueue(container);
+
+    // init plugins
+
+    }).then((): Promise<void> => {
+
+        return initPlugins(container);
+
+    // listen
+
+    }).then((): Promise<void> => {
+
+        return listenServer(container);
 
     // tray, after the server is listening
     }).then((): Promise<void> => {
@@ -128,6 +149,14 @@ export default function startApplication (): Promise<void> {
                 }
 
                 return Promise.resolve();
+
+            }).then((): Promise<void> => {
+
+                return closeQueue();
+
+            }).then((): Promise<void> => {
+
+                return closeLogs();
 
             }).then((): void => {
 

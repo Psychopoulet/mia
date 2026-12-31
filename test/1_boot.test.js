@@ -8,11 +8,14 @@
     const { strictEqual } = require("node:assert");
 
     // externals
+    const { RedisClient } = require("bun");
+    const kafkajs = require("kafkajs");
     const { WebSocket } = require("ws");
 
     // locals
     const startApplication = require("../lib/src/main.cts").default;
     const User = require("../lib/src/tools/models/User.ts").default;
+    const { closeQueue } = require("../lib/src/init/generateQueue.ts");
 
 // consts
 
@@ -202,6 +205,7 @@ describe("application boot", () => {
         _restoreEnv();
         process.exit = originalExit;
 
+        await closeQueue();
         await _shutdown();
 
         await Promise.all(roots.map((directory) => {
@@ -228,7 +232,7 @@ describe("application boot", () => {
         });
         const dbFile = join(dataDir, "from-uri.db");
 
-        await writeFile(join(dataDir, ".env"), "port=0\ndatabase-uri=sqlite:" + dbFile + "\n", "utf-8");
+        await writeFile(join(dataDir, ".env"), "port=0\nevents.queue-type=websocket\ndatabase-uri=sqlite:" + dbFile + "\n", "utf-8");
 
         _useHome(root);
 
@@ -286,6 +290,262 @@ describe("application boot", () => {
         process.emit("SIGINT");
         await _wait(exitState);
         strictEqual(exitState.code, 0);
+
+    });
+
+    it("should boot without a websocket server when events.queue-type is none", async () => {
+
+        process.removeAllListeners("SIGINT");
+        process.removeAllListeners("SIGTERM");
+        exitState.code = null;
+        await _shutdown();
+        root = await mkdtemp(join(os.tmpdir(), "mia-boot-ws-off-"));
+        roots.push(root);
+
+        const dataDir = join(root, "mia", "data");
+
+        await mkdir(dataDir, {
+            "recursive": true
+        });
+        await mkdir(join(root, "mia", "plugins"), {
+            "recursive": true
+        });
+        await writeFile(join(dataDir, ".env"), "port=0\nevents.queue-type=none\n", "utf-8");
+
+        _useHome(root);
+
+        await startApplication();
+
+        const port = _port();
+
+        strictEqual(0 < port, true);
+        strictEqual(await _request(port, "/"), 301);
+        strictEqual(process._getActiveHandles().some((handle) => {
+            return Boolean(handle && handle.clients && "function" === typeof handle.emit);
+        }), false);
+
+        process.emit("SIGINT");
+        await _wait(exitState);
+        strictEqual(exitState.code, 0);
+
+    });
+
+    it("should boot with Kafka and no websocket server when events.queue-type is kafka", async () => {
+
+        const Original = kafkajs.Kafka;
+        const calls = {
+            "connect": 0
+        };
+        const sent = [];
+
+        kafkajs.Kafka = function Kafka () {
+
+            return {
+                "producer": () => {
+                    return {
+                        "connect": () => {
+                            calls.connect += 1;
+                            return Promise.resolve();
+                        },
+                        "disconnect": () => {
+                            return Promise.resolve();
+                        },
+                        "send": (payload) => {
+                            sent.push(payload);
+                            return Promise.resolve();
+                        },
+                        "sendBatch": () => {
+                            return Promise.resolve();
+                        }
+                    };
+                }
+            };
+
+        };
+
+        process.removeAllListeners("SIGINT");
+        process.removeAllListeners("SIGTERM");
+        exitState.code = null;
+        await _shutdown();
+        root = await mkdtemp(join(os.tmpdir(), "mia-boot-kafka-"));
+        roots.push(root);
+
+        const dataDir = join(root, "mia", "data");
+
+        await mkdir(dataDir, {
+            "recursive": true
+        });
+        await mkdir(join(root, "mia", "plugins"), {
+            "recursive": true
+        });
+        await writeFile(join(dataDir, ".env"), "port=0\nevents.queue-type=kafka\nevents.kafka.brokers=127.0.0.1:9092\n", "utf-8");
+
+        _useHome(root);
+
+        const Pluginsmanager = require("node-pluginsmanager");
+        const socketMiddleware = Pluginsmanager.prototype.socketMiddleware;
+        let plugin = null;
+
+        Pluginsmanager.prototype.socketMiddleware = function (server) {
+            plugin = this.plugins[0];
+            return socketMiddleware.call(this, server);
+        };
+
+        try {
+
+            await startApplication();
+
+            const port = _port();
+
+            strictEqual(0 < port, true);
+            strictEqual(await _request(port, "/"), 301);
+            strictEqual(process._getActiveHandles().some((handle) => {
+                return Boolean(handle && handle.clients && "function" === typeof handle.emit);
+            }), false);
+
+            await new Promise((resolve) => {
+                setTimeout(resolve, 50);
+            });
+
+            strictEqual(plugin !== null, true);
+            strictEqual(plugin._Server._socketServer !== null, true);
+            strictEqual("function" === typeof plugin._Server._socketServer.send, true);
+            strictEqual("function" === typeof plugin._Server._socketServer.sendBatch, true);
+            strictEqual(sent.some((payload) => {
+
+                const message = JSON.parse(payload.messages[0].value);
+
+                return "mia-core" === message.plugin && "initialized" === message.command;
+
+            }), true);
+
+            process.emit("SIGINT");
+            await _wait(exitState);
+            strictEqual(exitState.code, 0);
+            strictEqual(calls.connect, 1);
+
+        }
+        finally {
+
+            Pluginsmanager.prototype.socketMiddleware = socketMiddleware;
+            kafkajs.Kafka = Original;
+
+            if (null === exitState.code) {
+                process.emit("SIGINT");
+                await _wait(exitState);
+            }
+
+        }
+
+    });
+
+    it("should boot with Redis and no websocket server when events.queue-type is redis", async () => {
+
+        const originals = {
+            "close": RedisClient.prototype.close,
+            "connect": RedisClient.prototype.connect,
+            "ping": RedisClient.prototype.ping,
+            "publish": RedisClient.prototype.publish,
+            "subscribe": RedisClient.prototype.subscribe
+        };
+        const published = [];
+
+        RedisClient.prototype.connect = () => {
+            return Promise.resolve();
+        };
+        RedisClient.prototype.ping = () => {
+            return Promise.resolve("PONG");
+        };
+        RedisClient.prototype.close = () => {
+            // nothing to release
+        };
+        RedisClient.prototype.publish = (channel, message) => {
+            published.push({
+                channel,
+                message
+            });
+            return Promise.resolve(1);
+        };
+        RedisClient.prototype.subscribe = () => {
+            return Promise.resolve();
+        };
+
+        process.removeAllListeners("SIGINT");
+        process.removeAllListeners("SIGTERM");
+        exitState.code = null;
+        await _shutdown();
+        root = await mkdtemp(join(os.tmpdir(), "mia-boot-redis-"));
+        roots.push(root);
+
+        const dataDir = join(root, "mia", "data");
+
+        await mkdir(dataDir, {
+            "recursive": true
+        });
+        await mkdir(join(root, "mia", "plugins"), {
+            "recursive": true
+        });
+        await writeFile(join(dataDir, ".env"), "port=0\nevents.queue-type=redis\nevents.redis.host=127.0.0.1\n", "utf-8");
+
+        _useHome(root);
+
+        const Pluginsmanager = require("node-pluginsmanager");
+        const socketMiddleware = Pluginsmanager.prototype.socketMiddleware;
+        let plugin = null;
+
+        Pluginsmanager.prototype.socketMiddleware = function (server) {
+            plugin = this.plugins[0];
+            return socketMiddleware.call(this, server);
+        };
+
+        try {
+
+            await startApplication();
+
+            const port = _port();
+
+            strictEqual(0 < port, true);
+            strictEqual(await _request(port, "/"), 301);
+            strictEqual(process._getActiveHandles().some((handle) => {
+                return Boolean(handle && handle.clients && "function" === typeof handle.emit);
+            }), false);
+
+            await new Promise((resolve) => {
+                setTimeout(resolve, 50);
+            });
+
+            strictEqual(plugin !== null, true);
+            strictEqual(plugin._Server._socketServer !== null, true);
+            strictEqual("function" === typeof plugin._Server._socketServer.publish, true);
+            strictEqual("function" === typeof plugin._Server._socketServer.subscribe, true);
+            strictEqual(published.some((entry) => {
+
+                const message = JSON.parse(entry.message);
+
+                return "message" === entry.channel && "mia-core" === message.plugin && "initialized" === message.command;
+
+            }), true);
+
+            process.emit("SIGINT");
+            await _wait(exitState);
+            strictEqual(exitState.code, 0);
+
+        }
+        finally {
+
+            Pluginsmanager.prototype.socketMiddleware = socketMiddleware;
+            RedisClient.prototype.close = originals.close;
+            RedisClient.prototype.connect = originals.connect;
+            RedisClient.prototype.ping = originals.ping;
+            RedisClient.prototype.publish = originals.publish;
+            RedisClient.prototype.subscribe = originals.subscribe;
+
+            if (null === exitState.code) {
+                process.emit("SIGINT");
+                await _wait(exitState);
+            }
+
+        }
 
     });
 

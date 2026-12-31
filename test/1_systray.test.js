@@ -22,8 +22,8 @@
         trayIsTemplateIcon,
         trayMenu,
         traySkipReason
-    } = require("../lib/src/tools/init/generateSystray.ts");
-    const generateSystray = require("../lib/src/tools/init/generateSystray.ts").default;
+    } = require("../lib/src/init/generateSystray.ts");
+    const generateSystray = require("../lib/src/init/generateSystray.ts").default;
 
 // private
 
